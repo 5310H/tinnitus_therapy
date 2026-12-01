@@ -1,4 +1,4 @@
-const CACHE_NAME = 'trahreg-tinnitus-suite-v2026.12.03';
+const CACHE_NAME = 'trahreg-tinnitus-suite-v2026.12.04';
 const ASSETS = [
     './',
     './index.html',

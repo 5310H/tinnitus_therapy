@@ -225,14 +225,15 @@
                 <a class="button" href="spectrogram.html">Spectrogram</a>
                 <a class="button" href="meter.html">Audio Meter</a>
                 <a class="button" href="validation.html" id="validationBtn">System Validation</a>
-                <button class="button btn-accent" id="installPwaBtn" onclick="installPwa()">Install App
-                    (Offline)</button>
+                <button class="button btn-accent hidden" id="installPwaBtn" onclick="installPwa()">Install App</button>
                 <p id="pwaNote" class="hidden"
                     style="font-size:0.75rem; color:var(--text-dim); margin-top:5px; text-align:center;">Follow the
                     browser prompt to install for full offline use.</p>
                 <p id="iosInstallNote" class="hidden"
                     style="font-size:0.75rem; color:var(--accent); margin-top:5px; text-align:center;">iOS Users: Tap
                     the Share icon and <b>'Add to Home Screen'</b> for offline use.</p>
+                <p id="androidInstallNote" class="hidden"
+                    style="font-size:0.75rem; color:var(--accent); margin-top:5px; text-align:center;">Android Chrome: Tap <b>⋮</b>, then <b>Install app</b>. If that option is unavailable, choose <b>Add to Home screen</b>.</p>
                 <p id="otherInstallNote" class="hidden"
                     style="font-size:0.75rem; color:var(--text-dim); margin-top:5px; text-align:center;">Manual Install:
                     Open browser menu and look for <b>"Install"</b> or <b>"Add to Home Screen"</b>.</p>
@@ -795,7 +796,10 @@
             checkMilestoneAchievement();
 
             // Detect iOS and show manual installation instructions
-            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            const userAgent = navigator.userAgent;
+            const isIOS = /iPad|iPhone|iPod/.test(userAgent) && !window.MSStream;
+            const isAndroid = /Android/i.test(userAgent);
+            const isChromeAndroid = isAndroid && /Chrome\/\d+/i.test(userAgent) && !/(EdgA|OPR|SamsungBrowser)/i.test(userAgent);
             const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
             if (isIOS && !isStandalone) {
                 document.getElementById('iosInstallNote').classList.remove('hidden');
@@ -805,9 +809,18 @@
             // This explains to the user how to "download" the app manually if the button doesn't appear.
             setTimeout(() => {
                 if (!isIOS && !isStandalone && !deferredPrompt) {
-                    document.getElementById('otherInstallNote').classList.remove('hidden');
+                    const installNote = isChromeAndroid
+                        ? document.getElementById('androidInstallNote')
+                        : document.getElementById('otherInstallNote');
+                    installNote.classList.remove('hidden');
+                    // Android may not dispatch beforeinstallprompt even when
+                    // installation is available from Chrome's browser menu.
+                    if (isAndroid) {
+                        document.getElementById('installPwaBtn')?.classList.remove('hidden');
+                    }
                 }
             }, 4000);
+            if (isStandalone) document.getElementById('installPwaBtn')?.classList.add('hidden');
 
             // Show the dashboard as soon as its required setup work is complete.
             dismissSplashScreen();
@@ -821,6 +834,8 @@
             // Hide the manual fallbacks if the automated prompt is available
             const otherNote = document.getElementById('otherInstallNote');
             if (otherNote) otherNote.classList.add('hidden');
+            document.getElementById('androidInstallNote')?.classList.add('hidden');
+            document.getElementById('iosInstallNote')?.classList.add('hidden');
         }
 
         window.addEventListener('appinstalled', (e) => {
@@ -828,14 +843,31 @@
             document.getElementById('installPwaBtn')?.classList.add('hidden');
             document.getElementById('pwaNote')?.classList.add('hidden');
             document.getElementById('otherInstallNote')?.classList.add('hidden');
+            document.getElementById('androidInstallNote')?.classList.add('hidden');
+            document.getElementById('iosInstallNote')?.classList.add('hidden');
         });
 
         async function installPwa() {
-            if (!deferredPrompt) return;
-            deferredPrompt.prompt();
-            const { outcome } = await deferredPrompt.userChoice;
+            if (!deferredPrompt) {
+                const userAgent = navigator.userAgent;
+                const isAndroid = /Android/i.test(userAgent);
+                const isChromeAndroid = isAndroid && /Chrome\/\d+/i.test(userAgent) && !/(EdgA|OPR|SamsungBrowser)/i.test(userAgent);
+                document.getElementById(isChromeAndroid ? 'androidInstallNote' : 'otherInstallNote')?.classList.remove('hidden');
+                return;
+            }
+            const installPrompt = deferredPrompt;
             deferredPrompt = null;
-            document.getElementById('installPwaBtn').classList.add('hidden');
+            await installPrompt.prompt();
+            const { outcome } = await installPrompt.userChoice;
+            if (outcome === 'accepted') {
+                document.getElementById('installPwaBtn')?.classList.add('hidden');
+                document.getElementById('pwaNote')?.classList.add('hidden');
+            } else {
+                document.getElementById('installPwaBtn')?.classList.add('hidden');
+                const userAgent = navigator.userAgent;
+                const isChromeAndroid = /Android/i.test(userAgent) && /Chrome\/\d+/i.test(userAgent) && !/(EdgA|OPR|SamsungBrowser)/i.test(userAgent);
+                document.getElementById(isChromeAndroid ? 'androidInstallNote' : 'otherInstallNote')?.classList.remove('hidden');
+            }
         }
 
         function updateStartPathStatus() {

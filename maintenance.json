@@ -1,8 +1,11 @@
 {
-  "version": "2026.12.03",
+  "version": "2026.12.04",
   "date": "December 2026",
   "enabled": false,
   "whatsNew": [
+    "Clearer Android Chrome install instructions",
+    "Manual install fallback if the browser prompt is unavailable",
+    "Android users can open the install instructions from Suite Tools",
     "Free non-commercial sharing and modification are permitted",
     "Selling project code and commercial use are prohibited for new releases",
     "Earlier GPLv3 versions retain rights granted with those copies",

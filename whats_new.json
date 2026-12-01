@@ -1,5 +1,9 @@
 [
     {
+        "title": "Version 2026.12.04 - Android PWA Install Guidance",
+        "content": "Android users can open install guidance from Suite Tools even when the browser does not provide an automatic install prompt. Chrome users are directed to the browser menu's Install app or Add to Home screen options."
+    },
+    {
         "title": "Version 2026.12.03 - Non-Commercial Software License",
         "content": "New releases allow free non-commercial use, modification, and sharing, while prohibiting sales and commercial products or services. Third-party components retain their own license terms. Previously published versions marked GPLv3 retain the rights granted with those copies, including commercial redistribution under GPLv3 terms."
     },
