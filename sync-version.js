@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
-const { execSync } = require('child_process');
+const { execSync, execFileSync } = require('child_process');
 const packageJsonPath = path.join(__dirname, 'package.json');
 const packageJson = require(packageJsonPath);
 let version = packageJson.version;
@@ -66,6 +66,29 @@ process.on('exit', (code) => {
 const dateObj = new Date();
 const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const dateStr = `${monthNames[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+
+// Explicit release allowlist: do not include unrelated user files or the audit log.
+const releaseFiles = [
+    'README.md',
+    'PROJECT_IMPROVEMENT_CHECKLIST.md',
+    'create-pwa-icons.js',
+    'icon-192.png',
+    'icon-512.png',
+    'icon.svg',
+    'index.html',
+    'maintenance.json',
+    'manifest.json',
+    'nav.js',
+    'package.json',
+    'pwa-bootstrap.js',
+    'server.js',
+    'storage.js',
+    'sw.js',
+    'sync-version.js',
+    'whats_new.json'
+];
+releaseFiles.push(...fs.readdirSync(__dirname).filter(file =>
+    file.endsWith('.html') && fs.readFileSync(path.join(__dirname, file), 'utf8').includes('pwa-bootstrap.js')));
 
 const filesToUpdate = [
     { file: 'storage.js', regex: /const APP_VERSION = ".*";/, type: 'js_const' },
@@ -605,7 +628,7 @@ function validateAssets() {
                 console.log(`[Dry Run] Would stage changes and create commit: "chore: release v${version}"`);
             } else {
                 console.log(`${colors.gray}Staging changes on ${currentBranch} and creating commit...${colors.reset}`);
-                execSync('git add .');
+                execFileSync('git', ['add', '--', ...new Set(releaseFiles)], { stdio: 'inherit' });
                 execSync(`git commit -m "chore: release v${version}"`);
             }
 

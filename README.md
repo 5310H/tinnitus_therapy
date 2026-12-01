@@ -203,16 +203,15 @@ Snapshots can be downloaded or viewed via the **Releases** tab on GitHub.
 
 ---
 
-## � Offline Use
+## Offline Use
 
-The entire suite works **fully offline**.
+The suite can be installed as a Progressive Web App (PWA) from its HTTPS-hosted site. Each app and therapy page registers the suite-wide service worker. After the first successful online load, its app pages and core files are cached for offline use. Settings and therapy logs stay in the browser's local storage. Each nature-sound MP3 is cached the first time it is played online.
 
-To use the suite offline:
-1. Download the project repository as a ZIP file.
-2. Extract the contents to a local folder.
-3. Open `index.html` in any modern web browser.
+The core therapy and support tools work offline after installation, but the suite is not fully offline: AI features require an internet connection, and PDF export requires its optional library from a CDN. External links and feedback submission also require internet access.
 
-Additionally, the suite is a **Progressive Web App (PWA)**. Once loaded, you can install it via the "Tools" menu for a native-like offline experience.
+Service workers require HTTPS or `localhost`. Opening `index.html` directly from an extracted ZIP (`file://`) does not enable the PWA cache. For local development, serve the project through a local HTTP server.
+
+To run the local PWA test server, install Node.js and run `npm start` from the project folder, then open `http://127.0.0.1:4173` in a supported browser. The server binds to the local computer only. Updates download in the background; the app offers a refresh button so an active therapy session is not interrupted.
 
 ---
 

@@ -2,19 +2,14 @@
 <html lang="en">
 
 <head>
+    <link rel="manifest" href="manifest.json">
+    <script src="pwa-bootstrap.js" defer></script>
     <meta charset="UTF-8">
     <title>System Validation - Tinnitus Therapy Suite</title>
     <link rel="icon" href="icon-192.png" type="image/png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
-    <script type="module">
-        import { GoogleGenerativeAI } from 'https://cdn.jsdelivr.net/npm/@google/generative-ai@0.12.0/+esm';
-        window.GoogleGenerativeAI = GoogleGenerativeAI;
-    </script>
-    <!-- Fallback for file:/// environments where ES module CDN imports are blocked -->
-    <script src="https://cdn.jsdelivr.net/npm/@google/generative-ai@0.12.0/dist/index.min.js"></script>
     <script src="storage.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="nav.js"></script>
     <style>
         .test-result {

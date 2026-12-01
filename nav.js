@@ -863,9 +863,6 @@ window.stopInteractiveAudioWhenHidden = function (stopPlayback) {
             // Closure-safe reference to updateUI for the setter
             this._refreshUI = () => updateUI();
 
-            if (typeof window.NoiseGenerator === 'function') {
-                this.generator = new window.NoiseGenerator(this);
-            }
             this._isRecovering = false;
             this._expectingSoundVal = false;
             this._healthAnalyser = null;

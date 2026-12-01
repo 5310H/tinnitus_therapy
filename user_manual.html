@@ -2,6 +2,8 @@
 <html lang="en">
 
 <head>
+    <link rel="manifest" href="manifest.json">
+    <script src="pwa-bootstrap.js" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>User Manual - Tinnitus Therapy Suite</title>
@@ -2766,6 +2768,11 @@
 
                             <p><b>Home Screen Install:</b> Use "Add to Home Screen" on iOS/Android to install the suite
                                 as a PWA. This improves background audio reliability and removes the address bar.</p>
+                            <p><b>Offline Use:</b> After the first successful online load, the PWA caches the suite
+                                pages and core tools. Each nature-sound recording is cached after it is first played
+                                online. Therapy settings and logs remain stored on your device. Cloud AI requires an
+                                internet connection, and PDF export currently needs its library from a CDN. When an
+                                update is ready, choose <b>Refresh</b> when your therapy session is finished.</p>
                             <p><b>Focus Mode:</b> Enable "Do Not Disturb" during sessions. Incoming notifications can
                                 cause the volume to "duck" or drop, disrupting the calibrated Mixing Point.</p>
                         </td>
@@ -2934,9 +2941,9 @@
                                 <li><b>In-App "What's New" Modal:</b> Upon a new version release, a "What's New" modal
                                     will automatically appear on the dashboard, detailing new features, bug fixes, and
                                     security enhancements.</li>
-                                <li><b>Service Worker Updates:</b> The Progressive Web App (PWA) uses a Service Worker
-                                    to automatically check for and download the latest version in the background. You
-                                    will be prompted to refresh the application to apply the update.</li>
+                                <li><b>Service Worker Updates:</b> The Progressive Web App (PWA) checks for and
+                                    downloads app updates in the background. It shows a refresh option when an update
+                                    is ready so an active audio session is not interrupted.</li>
                                 <li><b>GitHub Releases:</b> All major updates, including security patches, are
                                     documented on the project's GitHub Releases page. Users are encouraged to monitor
                                     this page for the most up-to-date information.</li>

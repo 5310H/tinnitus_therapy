@@ -1,11 +1,11 @@
 {
-  "version": "2026.12.01",
+  "version": "2026.12.02",
   "date": "December 2026",
   "enabled": false,
   "whatsNew": [
-    "Anti-Aliased Frequency Jitter Fix",
-    "Optimized Chime Strike Engine",
-    "Smoother Monophonic Portamento",
-    "Reduced CPU Overhead for AudioThread"
+    "Offline PWA support across app and therapy pages",
+    "Safe background updates with refresh when convenient",
+    "On-demand nature sound caching for offline playback",
+    "Faster startup by deferring optional AI and PDF libraries"
   ]
 }

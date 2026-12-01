@@ -2,7 +2,37 @@
 // Include this at the bottom of therapy pages to handle auto-save/load
 
 (function () {
-    const APP_VERSION = "2026.12.01";
+    const APP_VERSION = "2026.12.02";
+    const optionalScripts = new Map();
+    window.loadGoogleGenerativeAI = window.loadGoogleGenerativeAI || (() => {
+        if (window.GoogleGenerativeAI) return Promise.resolve(window.GoogleGenerativeAI);
+        if (!window.googleAISDKPromise) {
+            window.googleAISDKPromise = import('https://cdn.jsdelivr.net/npm/@google/generative-ai@0.12.0/+esm')
+                .then(({ GoogleGenerativeAI }) => (window.GoogleGenerativeAI = GoogleGenerativeAI))
+                .catch(error => {
+                    window.googleAISDKPromise = null;
+                    throw error;
+                });
+        }
+        return window.googleAISDKPromise;
+    });
+    const loadOptionalScript = (src) => {
+        if (optionalScripts.has(src)) return optionalScripts.get(src);
+        const promise = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = src;
+            script.async = true;
+            script.onload = () => resolve();
+            script.onerror = () => {
+                optionalScripts.delete(src);
+                reject(new Error(`Could not load optional feature: ${src}`));
+            };
+            document.head.appendChild(script);
+        });
+        optionalScripts.set(src, promise);
+        return promise;
+    };
+    window.loadOptionalScript = loadOptionalScript;
 
     /** 
      * Helpers for consistent localStorage interaction
@@ -218,12 +248,26 @@
             }
         }
 
+        async _ensureAIReady() {
+            if (!this.decryptedKey || this.decryptedKey === "ENCRYPTED_KEY_LOCKED") this.init();
+            const activeKey = this.decryptedKey;
+            if (this.genAI || !activeKey || activeKey === "ENCRYPTED_KEY_LOCKED") return this.genAI;
+            if (typeof window.loadGoogleGenerativeAI !== 'function') return null;
+            try {
+                const SDK = await window.loadGoogleGenerativeAI();
+                if (this.decryptedKey === activeKey) this.genAI = new SDK(activeKey);
+            } catch (error) {
+                console.warn("AI SDK could not be loaded.", error);
+            }
+            return this.genAI;
+        }
+
         /**
          * Diagnostic tool: Queries the API for a list of models supported by the current key.
          * Useful for debugging regional 404 errors.
          */
         async listAvailableModels() {
-            if (!this.genAI) this.init();
+            await this._ensureAIReady();
             try {
                 // The SDK doesn't always expose listModels directly on the GenAI instance 
                 // depending on the version/build, but we can attempt to fetch it via the v1 endpoint.
@@ -255,17 +299,12 @@
          */
         async performTest() {
             // Self-heal: Attempt to re-prime the engine in case the SDK loaded late
-            if (!this.genAI) this.init();
+            await this._ensureAIReady();
 
             const SDK = this._getSDK();
 
             if (!SDK) {
-                const scriptTag = document.querySelector('script[src*="generative-ai"]');
-                let diag = "Global variable 'GoogleGenerativeAI' not found.";
-                if (!scriptTag) diag = "SDK script tag missing from HTML.";
-                else diag = "Script tag present but global namespace is empty. This usually indicates an ESM/UMD conflict.";
-
-                return { success: false, message: `AI SDK failed to load (${diag}). Check connection or disable ad-blockers (allow unpkg.com and cdn.jsdelivr.net).` };
+                return { success: false, message: "AI SDK failed to load. Check your internet connection and allow cdn.jsdelivr.net." };
             }
 
             if (!this.genAI) {
@@ -358,7 +397,7 @@
          * Centralized method to handle AI requests with safety settings and disclaimers.
          */
         async fetchAIAssistance(taskType, payload) {
-            if (!this.genAI) this.init();
+            await this._ensureAIReady();
 
             if (loadSetting('ai_enabled', 'true') !== 'true') {
                 return "AI Features are currently disabled via your Privacy Settings. Re-enable them in the Privacy Hub to continue.";
@@ -2183,6 +2222,7 @@
         };
 
         try {
+            await loadOptionalScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
             await html2pdf().set(opt).from(tempDiv).save();
             alert("Clinical PDF report downloaded successfully! Please check your browser's Downloads folder.");
         } catch (error) {
@@ -2240,6 +2280,7 @@
         };
 
         try {
+            await loadOptionalScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
             await html2pdf().set(opt).from(tempDiv).save();
             alert("Milestone Certificate PDF downloaded successfully! Please check your browser's Downloads folder.");
         } catch (error) {

@@ -1,10 +1,9 @@
 {
   "name": "project-automation",
-  "version": "2026.12.01",
+  "version": "2026.12.02",
   "scripts": {
-    "build": "make",
-    "run": "./my_c_program",
-    "clean": "rm -rf build/ bin/",
+    "build": "node --check server.js && node --check sw.js && node --check pwa-bootstrap.js && node --check storage.js && node --check nav.js && node create-pwa-icons.js",
+    "start": "node server.js",
     "release": "node sync-version.js --push",
     "test": "node test-worklet.js && node test-background-audio.js"
   }

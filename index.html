@@ -8,15 +8,10 @@
     <link rel="icon" href="icon-192.png" type="image/png">
     <link rel="stylesheet" href="style.css">
     <link rel="manifest" href="manifest.json">
-    <script type="module">
-        import { GoogleGenerativeAI } from 'https://cdn.jsdelivr.net/npm/@google/generative-ai@0.12.0/+esm';
-        window.GoogleGenerativeAI = GoogleGenerativeAI;
-    </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-    <script src="storage.js"></script>
-    <script src="lang.js"></script>
-    <script src="nav.js"></script>
+    <script src="pwa-bootstrap.js" defer></script>
+    <script src="storage.js" defer></script>
+    <script src="lang.js" defer></script>
+    <script src="nav.js" defer></script>
 </head>
 
 <body>
@@ -521,9 +516,7 @@
     </div>
 
     <script>
-        let splashInterval = null;
         window.dismissSplashScreen = () => {
-            if (splashInterval) clearInterval(splashInterval);
             const splash = document.getElementById('appSplashScreen');
             if (splash) {
                 splash.style.opacity = '0';
@@ -693,16 +686,6 @@
         };
 
         window.onload = () => {
-            // Start automatic countdown for splash screen every load
-            let timeLeft = 10;
-            const timerEl = document.getElementById('splashTimer');
-            splashInterval = setInterval(() => {
-                timeLeft--;
-                if (timeLeft <= 0) {
-                    dismissSplashScreen();
-                }
-            }, 1000);
-
             loadCardOrder();
             initNav();
             initDragAndDrop();
@@ -754,10 +737,6 @@
                 navigator.serviceWorker.register('./sw.js')
                     .catch(err => console.error('PWA: ServiceWorker registration failed', err));
 
-                // Handle automatic reload when a new service worker takes over
-                navigator.serviceWorker.addEventListener('controllerchange', () => {
-                    window.location.reload();
-                });
             }
 
             // Integrated Onboarding and Dashboard Gating
@@ -829,6 +808,9 @@
                     document.getElementById('otherInstallNote').classList.remove('hidden');
                 }
             }, 4000);
+
+            // Show the dashboard as soon as its required setup work is complete.
+            dismissSplashScreen();
         };
 
         function showInstallUI() {
@@ -980,9 +962,9 @@
                     if (!alreadyCelebrated) {
                         btn.classList.add('certificate-reveal');
                         saveSetting('certificate_celebrated', 'true');
-                        if (window.confetti) {
-                            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#00bfa5', '#388e3c', '#ffffff'] });
-                        }
+                        window.loadOptionalScript('https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js')
+                            .then(() => window.confetti?.({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#00bfa5', '#388e3c', '#ffffff'] }))
+                            .catch(error => console.warn('Celebration effect unavailable.', error));
                     }
                 }
             }
