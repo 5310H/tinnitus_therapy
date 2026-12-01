@@ -2,7 +2,7 @@
 // Include this at the bottom of therapy pages to handle auto-save/load
 
 (function () {
-    const APP_VERSION = "2026.06.38";
+    const APP_VERSION = "2026.12.01";
 
     /** 
      * Helpers for consistent localStorage interaction

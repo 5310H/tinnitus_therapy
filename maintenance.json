@@ -1,6 +1,6 @@
 {
-  "version": "2026.06.38",
-  "date": "June 2026",
+  "version": "2026.12.01",
+  "date": "December 2026",
   "enabled": false,
   "whatsNew": [
     "Anti-Aliased Frequency Jitter Fix",
