@@ -1,11 +1,11 @@
 {
-  "version": "2026.12.02",
+  "version": "2026.12.03",
   "date": "December 2026",
   "enabled": false,
   "whatsNew": [
-    "Offline PWA support across app and therapy pages",
-    "Safe background updates with refresh when convenient",
-    "On-demand nature sound caching for offline playback",
-    "Faster startup by deferring optional AI and PDF libraries"
+    "Free non-commercial sharing and modification are permitted",
+    "Selling project code and commercial use are prohibited for new releases",
+    "Earlier GPLv3 versions retain rights granted with those copies",
+    "Third-party components remain under their own license terms"
   ]
 }

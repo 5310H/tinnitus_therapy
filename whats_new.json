@@ -1,7 +1,7 @@
 [
     {
-        "title": "Version 2026.12.02 - Offline PWA and Faster Startup",
-        "content": "The home page and therapy, support, and suite tools now share offline PWA caching. App pages and saved settings are available offline after the first load; nature sounds become available offline after first playback. Updates wait for you to refresh so active audio sessions are not interrupted. Optional PDF and AI features are loaded only when used and require internet access."
+        "title": "Version 2026.12.03 - Non-Commercial Software License",
+        "content": "New releases allow free non-commercial use, modification, and sharing, while prohibiting sales and commercial products or services. Third-party components retain their own license terms. Previously published versions marked GPLv3 retain the rights granted with those copies, including commercial redistribution under GPLv3 terms."
     },
     {
         "title": "Version 2026.06.33 - Clinical Velocity & Soundboard UI",

@@ -76,6 +76,7 @@ const releaseFiles = [
     'icon-512.png',
     'icon.svg',
     'index.html',
+    'LICENSE',
     'maintenance.json',
     'manifest.json',
     'nav.js',

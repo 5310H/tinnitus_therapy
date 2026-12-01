@@ -1,22 +1,52 @@
-                    GNU GENERAL PUBLIC LICENSE
-                       Version 3, 29 June 2007
+Trahreg Non-Commercial Software License
+Version 1.0
 
- Copyright (C) 2024 Trahreg Tinnitus Therapy Suite.
- Everyone is permitted to copy and distribute verbatim copies
- of this license document, but changing it is not allowed.
+Copyright (c) 2024-2026 Trahreg Tinnitus Therapy Suite
+All rights reserved.
 
- [Note: This is a truncated representation of the GPLv3 for this response. 
- The full text should be included in the repository.]
+1. Permission
 
- This program is free software: you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation, either version 3 of the License, or
- (at your option) any later version.
+The copyright holder grants you a worldwide, non-exclusive license to download, use,
+run, reproduce, modify, and redistribute the project materials covered by this notice,
+provided every use and redistribution is non-commercial and the conditions below are met.
 
- This program is distributed in the hope that it will be useful,
- but WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- GNU General Public License for more details.
+"Non-commercial" means use that is not intended for or directed toward commercial
+advantage or monetary compensation. This includes personal, educational, and research use.
 
- You should have received a copy of the GNU General Public License
- along with this program.  If not, see <https://www.gnu.org/licenses/>.
+2. Restrictions
+
+Unless you receive prior written permission from the copyright holder, you may not:
+
+  a. sell, rent, or charge a fee for the project materials or copies of them;
+  b. use the project materials in a product or service offered for commercial advantage
+     or monetary compensation, including an ad-supported or paid service; or
+  c. remove this license and copyright notices when sharing copies or modified versions.
+
+You may share original or modified copies without charge for non-commercial purposes.
+When sharing, include this license and identify modifications you made. You may not imply
+that the copyright holder endorses you or your modified version.
+
+3. Third-party materials
+
+This license covers only project materials for which the copyright holder has the
+rights to grant this license. Third-party software, libraries, media, and other assets
+remain under their own licenses and terms. If a third-party license conflicts with
+this notice, the third-party license governs that material.
+
+4. Earlier releases
+
+This license applies to project materials distributed with this notice. It does not
+retroactively revoke rights that may have been granted for earlier published versions
+under the license terms included with those versions. In particular, recipients of
+earlier versions marked GPLv3 may retain the GPL rights for those copies, including
+commercial redistribution under GPLv3 terms.
+
+5. No warranty
+
+The project materials are provided "AS IS", without warranty of any kind, express or
+implied, including but not limited to warranties of merchantability, fitness for a
+particular purpose, and noninfringement. To the maximum extent permitted by law, the
+copyright holder is not liable for any claim, damages, or other liability arising
+from the materials or their use.
+
+No other rights are granted. All rights not expressly granted above are reserved.

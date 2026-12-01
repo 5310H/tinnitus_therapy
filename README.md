@@ -1,5 +1,5 @@
 # Trahreg Tinnitus Therapy Suite  
-Open‑source, browser‑based sound therapy tools for tinnitus research and experimentation.
+Publicly viewable, browser‑based sound therapy tools for personal, non‑commercial research and experimentation.
 
 ## Executive Abstract
 The Trahreg Tinnitus Therapy Suite is a research-oriented platform providing evidence-based auditory stimulation tools implemented entirely in-browser. By leveraging high-precision DSP and client-side AI, the suite enables users and clinicians to explore personalized habituation protocols including Notch Therapy, Acoustic CR, and Bimodal Neuromodulation.
@@ -235,4 +235,6 @@ This project utilizes several open-source libraries:
 - **html2pdf.js:** For clinical report generation.
 
 ## 📄 License
-This project is licensed under the **GNU General Public License v3 (GPLv3)**. See the `LICENSE` file for details.
+The project-owned materials in new releases may be used, modified, and shared without charge for non-commercial purposes under the **Trahreg Non-Commercial Software License** in `LICENSE`. Selling the code or using it in a commercial product or service is prohibited. This is a custom restrictive license, not an open-source license. Third-party components retain their own license terms. Recipients of earlier versions marked GPLv3 may retain the GPL rights for those copies, including commercial redistribution; this change does not retroactively revoke them.
+
+This GitHub repository remains public. GitHub's terms allow users to view and fork public repositories, so this license does not hide the source code or prevent access to the repository. Make the repository private if you need to restrict who can access the source.
