@@ -266,7 +266,14 @@
     </div>
 
     <script>
-        let audioCtx, playing = false, timerInterval, frequencies = [], masterGain, noiseSource, noiseGain, toneBalFactors = [1, 1, 1, 1], zenActive = false;
+        let audioCtx, playing = false, timerCancel = null, frequencies = [], masterGain, noiseSource, noiseGain, toneBalFactors = [1, 1, 1, 1], zenActive = false;
+        const backgroundAudioSession = window.installTherapyMediaSession({
+            title: 'Acoustic CR Neuromodulation',
+            getContext: () => audioCtx,
+            isActive: () => playing,
+            getGainParams: () => [masterGain && masterGain.gain, noiseGain && noiseGain.gain].filter(Boolean),
+            stop
+        });
         let nextToneTime = 0, currentSequence = [], sequenceIdx = 0, cycleCount = 0;
         const TONE_DURATION = 0.120; // 120ms per tone
         const CYCLE_PERIOD = 0.666; // 1.5 Hz clinical cycle rate (666ms per cycle)
@@ -477,6 +484,7 @@
             audioCtx._expectingSound = true;
 
             playing = true;
+            backgroundAudioSession.refresh();
             updateStatusDots();
             document.getElementById('toggleBtn').textContent = "Stop Therapy";
             document.getElementById('toggleBtn').className = "big-btn stop-btn";
@@ -490,9 +498,10 @@
 
         function stop() {
             playing = false;
+            backgroundAudioSession.refresh();
             if (noiseSource && noiseSource.disconnect) noiseSource.disconnect();
             if (audioCtx) audioCtx._expectingSound = false;
-            clearInterval(timerInterval);
+            if (timerCancel) { timerCancel.cancel(); timerCancel = null; }
             if (audioCtx) { audioCtx.close(); audioCtx = null; }
             stopBracketTone(); // Ensure bracket tone is stopped when main therapy stops
             updateStatusDots();
@@ -504,10 +513,10 @@
 
         function scheduler() {
             if (!playing) return;
-            while (nextToneTime < audioCtx.currentTime + 0.2) {
+            while (nextToneTime < audioCtx.currentTime + 1.5) {
                 scheduleTone();
             }
-            setTimeout(scheduler, 50);
+            setTimeout(scheduler, 250);
         }
 
         function scheduleTone() {
@@ -665,13 +674,16 @@
         }
 
         function startTimer() {
-            const mins = parseInt(document.getElementById('timerInput').value);
-            let rem = mins * 60;
-            timerInterval = setInterval(() => {
-                rem--;
-                document.getElementById('timerDisplay').textContent = "Time left: " + Math.floor(rem / 60) + ":" + (rem % 60).toString().padStart(2, '0');
-                if (rem <= 0) { logUsageMinutes(mins); stop(); refreshUsageUI(); }
-            }, 1000);
+            const mins = Math.min(120, Math.max(1, parseInt(document.getElementById('timerInput').value, 10) || 1));
+            if (timerCancel) timerCancel.cancel();
+            timerCancel = window.startWallClockTherapyTimer(mins * 60, {
+                getAudioContext: () => audioCtx,
+                getGainParams: () => [masterGain && masterGain.gain, noiseGain && noiseGain.gain].filter(Boolean),
+                onTick: remaining => {
+                    document.getElementById('timerDisplay').textContent = "Time left: " + Math.floor(remaining / 60) + ":" + (remaining % 60).toString().padStart(2, '0');
+                },
+                onComplete: () => { logUsageMinutes(mins); stop(); refreshUsageUI(); }
+            });
         }
 
         document.getElementById('volSlider').oninput = e => {

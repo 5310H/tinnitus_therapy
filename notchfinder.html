@@ -247,6 +247,7 @@
             c.clearRect(0, 0, canvas.width, canvas.height); // Clear canvas
             playBtn.textContent = "Play Tones"; playBtn.classList.replace("stop-btn", "play-btn");
         }
+        window.stopInteractiveAudioWhenHidden(stopTone);
 
         function updateGains() {
             if (!playing || !globalMasterGain) return;

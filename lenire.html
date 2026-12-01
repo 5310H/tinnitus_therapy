@@ -324,7 +324,14 @@
     </div>
     <script>
         let audioCtx, merger, analyserL, analyserR, rafViz, rafPulse, pacerTimer, nodesL, nodesR, bgSrc, globalMasterGain, liveStream, eqNodesL = [], eqNodesR = [], noiseBuf, nextChimeTime = 0, lastVibrateTime = 0;
-        let running = false, remaining = 0, timerId = null, sessionSeconds = 1200;
+        let running = false, remaining = 0, timerCancel = null, sessionSeconds = 1200;
+        const backgroundAudioSession = window.installTherapyMediaSession({
+            title: 'Dual-Stimulus Neuromodulation',
+            getContext: () => audioCtx,
+            isActive: () => running,
+            getGainParam: () => globalMasterGain && globalMasterGain.gain,
+            stop: stopSession
+        });
         const eqBands = [2000, 4000, 8000, 12000];
 
         window.onload = () => {
@@ -605,7 +612,7 @@
             g.gain.linearRampToValueAtTime(0.04, time + 0.02); // Very soft
             g.gain.exponentialRampToValueAtTime(0.001, time + 0.8);
 
-            osc.connect(g).connect(audioCtx.destination);
+            osc.connect(g).connect(globalMasterGain || audioCtx.destination);
             osc.start(time);
             osc.stop(time + 1.0);
         }
@@ -616,14 +623,14 @@
             const duration = 60 / bpm;
 
             // Schedule slightly ahead of current time to avoid jitter
-            while (nextChimeTime < audioCtx.currentTime + 0.1) {
+            while (nextChimeTime < audioCtx.currentTime + 1.5) {
                 // Inhale: High chime (880Hz)
                 playPacerChime(nextChimeTime, 880);
                 // Exhale: Lower chime (440Hz) scheduled at the midpoint of the cycle
                 playPacerChime(nextChimeTime + (duration / 2), 440);
                 nextChimeTime += duration;
             }
-            pacerTimer = setTimeout(schedulePacerAudio, 50);
+            pacerTimer = setTimeout(schedulePacerAudio, 250);
         }
 
         document.getElementById('visualPulse').onchange = (e) => {
@@ -650,13 +657,14 @@
         const volLEl = document.getElementById('volL'), volREl = document.getElementById('volR');
         const mixLEl = document.getElementById('mixL'), mixREl = document.getElementById('mixR'), modLEl = document.getElementById('modRateL'), modREl = document.getElementById('modRateR'), burstLEl = document.getElementById('burstRateL'), burstREl = document.getElementById('burstRateR'), timerEl = document.getElementById('timer');
 
-        async function startSession() {
+        async function startSession(durationOverride = null) {
             if (running) return;
-            sessionSeconds = parseInt(document.getElementById('session').value); remaining = sessionSeconds;
+            sessionSeconds = durationOverride || parseInt(document.getElementById('session').value, 10); remaining = sessionSeconds;
             if (!audioCtx) await setupAudio();
             audioCtx._expectingSound = true;
             validateLenireParams();
             updateParams(); running = true;
+            backgroundAudioSession.refresh();
             nextChimeTime = audioCtx.currentTime;
             document.body.classList.add('session-running');
             schedulePacerAudio();
@@ -664,23 +672,28 @@
             runVisualPulse();
             document.getElementById('startBtn').style.display = 'none';
             document.getElementById('stopBtn').style.display = 'block';
-            timerId = setInterval(() => {
-                remaining--;
-                if (remaining <= 0) {
+            timerCancel = window.startWallClockTherapyTimer(sessionSeconds, {
+                getAudioContext: () => audioCtx,
+                getGainParams: () => globalMasterGain ? [globalMasterGain.gain] : [],
+                onTick: secondsLeft => {
+                    remaining = secondsLeft;
+                    updateTimerDisplay();
+                },
+                onComplete: () => {
                     logUsageMinutes(sessionSeconds / 60);
                     stopSession();
                     refreshUsageUI();
                 }
-                updateTimerDisplay();
-            }, 1000);
+            });
         }
         function stopSession() {
             running = false;
+            backgroundAudioSession.refresh();
             document.body.classList.remove('session-running');
             eqNodesL = []; eqNodesR = [];
             document.getElementById('startBtn').style.display = 'block';
             document.getElementById('stopBtn').style.display = 'none';
-            if (timerId) clearInterval(timerId);
+            if (timerCancel) { timerCancel.cancel(); timerCancel = null; }
             if (rafViz) cancelAnimationFrame(rafViz);
             if (rafPulse) cancelAnimationFrame(rafPulse);
             if (pacerTimer) clearTimeout(pacerTimer);
@@ -1024,9 +1037,7 @@
                 console.warn("[AudioRecovery] Sustained silence detected. Re-initializing engine...");
                 const savedRemaining = remaining;
                 stopSession();
-                startSession().then(() => {
-                    remaining = savedRemaining; updateTimerDisplay();
-                });
+                startSession(savedRemaining);
             }
         });
 

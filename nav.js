@@ -602,6 +602,197 @@ window.unlockAllUI = () => {
     const preFlightModal = document.getElementById('preFlightModal'); if (preFlightModal) preFlightModal.remove();
 };
 
+// --- Background therapy audio support ---
+window.installTherapyMediaSession = function (options) {
+    const getContext = options.getContext || (() => window.audioCtx);
+    const isActive = options.isActive || (() => false);
+    const getGainParams = options.getGainParams || (() => {
+        const param = options.getGainParam ? options.getGainParam() : null;
+        return param ? [param] : [];
+    });
+    const stopPlayback = options.stop || (() => { });
+    const title = options.title || document.title;
+    let muted = false;
+    let lastGains = [];
+    let observedContext = null;
+
+    const setGain = (value) => {
+        const ctx = getContext();
+        getGainParams().forEach(param => {
+            if (ctx && typeof param.setTargetAtTime === 'function') param.setTargetAtTime(value, ctx.currentTime, 0.03);
+            else param.value = value;
+        });
+    };
+
+    const sync = () => {
+        const ctx = getContext();
+        if (ctx && ctx !== observedContext) {
+            if (observedContext) observedContext.removeEventListener('statechange', sync);
+            observedContext = ctx;
+            observedContext.addEventListener('statechange', sync);
+        }
+        const active = !!isActive();
+        if (!('mediaSession' in navigator)) return;
+        try {
+            if (!active) {
+                navigator.mediaSession.playbackState = 'none';
+                navigator.mediaSession.metadata = null;
+                muted = false;
+                return;
+            }
+            if ('MediaMetadata' in window) {
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title,
+                    artist: 'Tinnitus Therapy Suite',
+                    artwork: [{ src: new URL('icon-192.png', document.baseURI).href, sizes: '192x192', type: 'image/png' }]
+                });
+            }
+            navigator.mediaSession.playbackState = muted || (ctx && ctx.state !== 'running') ? 'paused' : 'playing';
+        } catch (e) {
+            console.warn('Therapy media session update failed.', e);
+        }
+    };
+
+    const pause = () => {
+        if (!isActive()) return;
+        lastGains = getGainParams().map(param => param.value);
+        muted = true;
+        setGain(0);
+        sync();
+    };
+
+    const play = async () => {
+        if (!isActive()) return;
+        const ctx = getContext();
+        if (ctx && ctx.state === 'suspended') await ctx.resume();
+        muted = false;
+        getGainParams().forEach((param, index) => {
+            const value = lastGains[index];
+            if (value !== undefined) {
+                if (ctx && typeof param.setTargetAtTime === 'function') param.setTargetAtTime(value, ctx.currentTime, 0.03);
+                else param.value = value;
+            }
+        });
+        sync();
+    };
+
+    if (navigator.mediaSession && typeof navigator.mediaSession.setActionHandler === 'function') {
+        try {
+            navigator.mediaSession.setActionHandler('play', () => play().catch(e => console.warn('Therapy audio resume failed.', e)));
+            navigator.mediaSession.setActionHandler('pause', pause);
+            navigator.mediaSession.setActionHandler('stop', () => {
+                stopPlayback();
+                sync();
+            });
+        } catch (e) {
+            console.warn('Therapy media controls are not fully supported.', e);
+        }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden || !isActive()) return;
+        const ctx = getContext();
+        if (ctx && ctx.state === 'suspended') ctx.resume().then(sync).catch(e => console.warn('Therapy audio resume requires interaction.', e));
+        else sync();
+    });
+
+    return { refresh: sync };
+};
+
+window.startWallClockTherapyTimer = function (durationSeconds, callbacks = {}) {
+    const duration = Math.max(1, Math.floor(Number(durationSeconds) || 1));
+    const endAt = Date.now() + duration * 1000;
+    const getAudioContext = callbacks.getAudioContext || (() => null);
+    const getGainParams = callbacks.getGainParams || (() => []);
+    let intervalId = null;
+    let finished = false;
+    let scheduledContext = null;
+    let initialGains = [];
+
+    const scheduleAudioStop = () => {
+        const ctx = getAudioContext();
+        if (!ctx || ctx.state !== 'running' || Date.now() >= endAt) return;
+        const params = getGainParams();
+        if (!initialGains.length) initialGains = params.map(param => param.value);
+        scheduledContext = ctx;
+        const now = ctx.currentTime;
+        const endAudioTime = now + (endAt - Date.now()) / 1000;
+        params.forEach((param, index) => {
+            if (typeof param.cancelScheduledValues === 'function') param.cancelScheduledValues(now);
+            if (typeof param.setValueAtTime === 'function') param.setValueAtTime(initialGains[index] ?? param.value, now);
+            if (typeof param.linearRampToValueAtTime === 'function') param.linearRampToValueAtTime(0, endAudioTime);
+        });
+    };
+
+    const handleContextState = () => {
+        if (scheduledContext && scheduledContext.state === 'running') scheduleAudioStop();
+    };
+    const observeContext = () => {
+        const ctx = getAudioContext();
+        if (ctx && ctx !== scheduledContext) {
+            if (scheduledContext) scheduledContext.removeEventListener('statechange', handleContextState);
+            scheduledContext = ctx;
+            scheduledContext.addEventListener('statechange', handleContextState);
+        }
+        scheduleAudioStop();
+    };
+
+    const clearTimer = () => {
+        finished = true;
+        if (intervalId !== null) clearInterval(intervalId);
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        if (scheduledContext) scheduledContext.removeEventListener('statechange', handleContextState);
+    };
+
+    const cancel = () => {
+        if (finished) return;
+        const ctx = getAudioContext();
+        const now = ctx ? ctx.currentTime : 0;
+        getGainParams().forEach(param => {
+            const currentGain = param.value;
+            if (typeof param.cancelScheduledValues === 'function') param.cancelScheduledValues(now);
+            if (typeof param.setValueAtTime === 'function') param.setValueAtTime(currentGain, now);
+        });
+        clearTimer();
+    };
+    const update = () => {
+        if (finished) return;
+        const remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+        if (typeof callbacks.onTick === 'function') callbacks.onTick(remaining);
+        if (remaining === 0) {
+            clearTimer();
+            if (typeof callbacks.onComplete === 'function') callbacks.onComplete();
+        }
+    };
+    const onVisibilityChange = () => {
+        if (!document.hidden) {
+            update();
+            if (finished) return;
+            const ctx = getAudioContext();
+            if (ctx && ctx.state === 'suspended') ctx.resume().then(() => { observeContext(); update(); }).catch(() => update());
+            else observeContext();
+        }
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    observeContext();
+    intervalId = setInterval(update, 1000);
+    update();
+    return { cancel, refresh: observeContext, getRemaining: () => Math.max(0, Math.ceil((endAt - Date.now()) / 1000)) };
+};
+
+window.stopInteractiveAudioWhenHidden = function (stopPlayback) {
+    const onVisibilityChange = () => {
+        if (document.hidden) stopPlayback();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('pagehide', stopPlayback);
+    return () => {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        window.removeEventListener('pagehide', stopPlayback);
+    };
+};
+
 // --- Global AudioContext State Observer ---
 // This interceptor monitors the Web Audio engine status across all therapy modules.
 (function () {

@@ -135,6 +135,7 @@
             const btn = document.getElementById('toggleBtn');
             btn.textContent = "Start Tone"; btn.classList.replace('stop-btn', 'play-btn');
         }
+        window.stopInteractiveAudioWhenHidden(stop);
 
         function savePoint(subjectiveRating, btn) {
             const freq = document.getElementById('freqSlider').value;

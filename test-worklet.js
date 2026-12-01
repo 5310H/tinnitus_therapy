@@ -1,4 +1,5 @@
 const fs = require('fs');
+const assert = require('assert');
 const options = {
     processorOptions: {
         color: 'pink',
@@ -9,23 +10,35 @@ const options = {
 };
 // Polyfill global for the worklet
 global.sampleRate = 44100;
-global.AudioWorkletProcessor = class { constructor() {} };
+global.AudioWorkletProcessor = class {
+    constructor() {
+        this.port = { onmessage: null };
+    }
+};
+let registeredProcessor;
+global.registerProcessor = (name, processorClass) => {
+    assert.strictEqual(name, 'noise-processor');
+    registeredProcessor = processorClass;
+};
 
 const workletCode = fs.readFileSync('noise-processor.js', 'utf8');
 eval(workletCode);
 
-const processor = new NoiseProcessor(options);
+assert.ok(registeredProcessor, 'AudioWorklet processor should register');
+const processor = new registeredProcessor(options);
 const channelL = new Float32Array(128);
 const channelR = new Float32Array(128);
 processor.process([], [[channelL, channelR]], {});
-console.log("With WASM:");
-console.log("Left Output:", channelL.slice(0, 5));
+assert.ok(channelL.every(Number.isFinite) && channelR.every(Number.isFinite), 'WASM output should be finite');
+assert.ok(channelL.some(value => value !== 0) && channelR.some(value => value !== 0), 'WASM output should contain audio');
+console.log("✅ WASM output is finite and non-silent.");
 
 // Now test JS fallback
 options.processorOptions.wasmModule = null;
-const processorJS = new NoiseProcessor(options);
+const processorJS = new registeredProcessor(options);
 const channelLJS = new Float32Array(128);
 const channelRJS = new Float32Array(128);
 processorJS.process([], [[channelLJS, channelRJS]], {});
-console.log("With JS Fallback:");
-console.log("Left Output:", channelLJS.slice(0, 5));
+assert.ok(channelLJS.every(Number.isFinite) && channelRJS.every(Number.isFinite), 'Fallback output should be finite');
+assert.ok(channelLJS.some(value => value !== 0) && channelRJS.some(value => value !== 0), 'Fallback output should contain audio');
+console.log("✅ JavaScript fallback output is finite and non-silent.");

@@ -92,15 +92,20 @@
     <b>Usage:</b> Use this to calibrate your therapy levels. Many researchers suggest therapy sounds should be adjusted to a "mixing point" where they just begin to blend with your tinnitus or the ambient room noise.<br><br>
     <b>Note:</b> This tool is passive and does not produce sound.
 `);
-        let audioCtx = null, analyser, source, raf, streamRef = null, peakLevel = 0, lastPeakUpdate = 0;
+        let audioCtx = null, analyser, source, raf, streamRef = null, peakLevel = 0, lastPeakUpdate = 0, captureGeneration = 0;
 
         function start() {
             stop();
+            const requestGeneration = ++captureGeneration;
             document.getElementById("validationBox").style.display = "block";
             if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             if (audioCtx.state === 'suspended') audioCtx.resume();
 
             navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+                if (requestGeneration !== captureGeneration || document.hidden || !audioCtx || audioCtx.state === 'closed') {
+                    stream.getTracks().forEach(track => track.stop());
+                    return;
+                }
                 streamRef = stream;
                 source = audioCtx.createMediaStreamSource(stream);
                 analyser = audioCtx.createAnalyser();
@@ -113,11 +118,14 @@
         }
 
         function stop() {
+            captureGeneration++;
             if (raf) cancelAnimationFrame(raf);
+            if (source) { try { source.disconnect(); } catch (e) { } source = null; }
             if (streamRef) {
                 streamRef.getTracks().forEach(track => track.stop());
                 streamRef = null;
             }
+            if (audioCtx) { audioCtx.close(); audioCtx = null; }
             document.getElementById("validationBox").style.display = "none";
             document.getElementById("fill").style.width = "0%";
             document.getElementById("peak").style.left = "0%";
@@ -125,6 +133,7 @@
             document.getElementById("fill").style.background = "var(--accent)";
             peakLevel = 0;
         }
+        window.stopInteractiveAudioWhenHidden(stop);
 
         function draw() {
             const data = new Uint8Array(analyser.frequencyBinCount);

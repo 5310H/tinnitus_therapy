@@ -243,7 +243,14 @@
     <canvas id="viz"></canvas>
   </div>
   <script>
-    let ctx, playing = false, src, analyser, analyserL, analyserR, gainL, gainR, masterGain, toneCtx, toneOscL, toneOscR, tonePlaying = false, timerInterval = null, rafVolViz, nodeNotchL, nodeNotchR, eqNodesL = [], eqNodesR = [], hpEqNodesL = [], hpEqNodesR = [], advancedSettingsOpen = false;
+    let ctx, playing = false, src, analyser, analyserL, analyserR, gainL, gainR, masterGain, toneCtx, toneOscL, toneOscR, tonePlaying = false, timerCancel = null, rafVolViz, nodeNotchL, nodeNotchR, eqNodesL = [], eqNodesR = [], hpEqNodesL = [], hpEqNodesR = [], advancedSettingsOpen = false;
+    const backgroundAudioSession = window.installTherapyMediaSession({
+      title: 'Notch Therapy',
+      getContext: () => ctx,
+      isActive: () => playing,
+      getGainParam: () => masterGain && masterGain.gain,
+      stop
+    });
     window.lastValidationStatus = "Not Validated";
     const BUF_SIZE = 2 * 44100;
     const eqBands = [2000, 4000, 8000, 12000];
@@ -610,6 +617,8 @@
         ctx._healthAnalyser = analyser;
 
         playing = true;
+        backgroundAudioSession.refresh();
+        if (timerCancel) timerCancel.refresh();
         validateFilter(nodeNotchL);
         document.getElementById('toggleBtn').textContent = 'Stop';
         document.getElementById('toggleBtn').className = 'big-btn stop-btn';
@@ -705,6 +714,7 @@
     }
 
     function stop() {
+      if (timerCancel) { timerCancel.cancel(); timerCancel = null; }
       if (src) {
         try { if (src.stop) src.stop(); } catch (e) { }
         try { if (src.pause) src.pause(); } catch (e) { }
@@ -721,6 +731,7 @@
       }
       if (ctx) { ctx._expectingSound = false; ctx.close(); ctx = null; }
       playing = false; document.getElementById('toggleBtn').textContent = 'Start Notch Therapy'; document.getElementById('toggleBtn').className = 'big-btn play-btn'; document.getElementById('status').textContent = 'Stopped'
+      backgroundAudioSession.refresh();
       // Disconnect and clear all EQ nodes, including hearing profile ones
       eqNodesL.forEach(node => { try { node.disconnect(); } catch (e) { } });
       eqNodesR.forEach(node => { try { node.disconnect(); } catch (e) { } });
@@ -789,20 +800,21 @@
       rafVolViz = requestAnimationFrame(drawVolumeViz);
     }
     function startTimer() {
-      const minutes = parseInt(document.getElementById("timerInput").value);
-      let remaining = minutes * 60;
-      clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        remaining--;
-        document.getElementById("timerDisplay").textContent = "Time left: " + Math.floor(remaining / 60) + ":" + (remaining % 60).toString().padStart(2, '0');
-        if (remaining <= 0) {
+      const minutes = Math.min(120, Math.max(1, parseInt(document.getElementById("timerInput").value, 10) || 1));
+      if (timerCancel) timerCancel.cancel();
+      timerCancel = window.startWallClockTherapyTimer(minutes * 60, {
+        getAudioContext: () => ctx,
+        getGainParams: () => masterGain ? [masterGain.gain] : [],
+        onTick: remaining => {
+          document.getElementById("timerDisplay").textContent = "Time left: " + Math.floor(remaining / 60) + ":" + (remaining % 60).toString().padStart(2, '0');
+        },
+        onComplete: () => {
           logUsageMinutes(minutes);
           stop();
-          clearInterval(timerInterval);
           document.getElementById("timerDisplay").textContent = "Session complete";
           refreshUsageUI();
         }
-      }, 1000);
+      });
     }
     function drawViz() {
       if (!playing || !analyser) return;

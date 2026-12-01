@@ -235,7 +235,78 @@
         <div id="status" class="status" style="text-align: center; margin-top: 10px;"></div>
         <script>
             let audioCtx, noiseSource, ambientSource, gainNode, pannerNode, eqNodesL = [], eqNodesR = [], pacerActive = false,
-                pacerOsc = null, pacerGain = null, pacerTimeout = null, timerInterval = null, rafViz = null;
+                pacerOsc = null, pacerGain = null, pacerTimeout = null, timerInterval = null, rafViz = null,
+                mediaSessionMuted = false, pacerTargetGain = 0, timerEndAt = 0, timerDurationMinutes = 0, timerSleepFadeActive = false;
+
+            function updateSoundMediaSession() {
+                if (!('mediaSession' in navigator)) return;
+
+                const activeNoise = document.querySelector('.noise-btn.active');
+                const activeAmbient = document.querySelector('.ambient-btn.active');
+                const activeSound = activeNoise || activeAmbient;
+
+                try {
+                    if (!activeSound || (!noiseSource && !ambientSource)) {
+                        navigator.mediaSession.playbackState = 'none';
+                        navigator.mediaSession.metadata = null;
+                        return;
+                    }
+
+                    navigator.mediaSession.metadata = new MediaMetadata({
+                        title: activeSound.textContent.trim(),
+                        artist: 'Tinnitus Therapy Suite',
+                        album: 'Sound Therapy',
+                        artwork: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }]
+                    });
+                    navigator.mediaSession.playbackState = mediaSessionMuted || (audioCtx && audioCtx.state !== 'running') ? 'paused' : 'playing';
+                } catch (e) {
+                    console.warn('SoundTherapy: Could not update media session metadata.', e);
+                }
+            }
+
+            function handleSoundAudioStateChange() {
+                if (audioCtx && audioCtx.state === 'running' && timerSleepFadeActive && timerEndAt > Date.now()) scheduleSleepFade();
+                updateSoundMediaSession();
+            }
+
+            function setMediaSessionMuted(muted) {
+                mediaSessionMuted = muted;
+                if (audioCtx && gainNode) {
+                    const now = audioCtx.currentTime;
+                    gainNode.gain.cancelScheduledValues(now);
+                    gainNode.gain.setTargetAtTime(muted ? 0 : document.getElementById('volume').value / 100, now, 0.03);
+                    if (!muted && timerSleepFadeActive && timerEndAt > Date.now()) scheduleSleepFade();
+                }
+                if (audioCtx && pacerGain) {
+                    pacerGain.gain.setTargetAtTime(muted ? 0 : pacerTargetGain, audioCtx.currentTime, 0.03);
+                }
+                updateSoundMediaSession();
+            }
+
+            function installMediaSessionHandlers() {
+                if (!navigator.mediaSession || typeof navigator.mediaSession.setActionHandler !== 'function') return;
+                try {
+                    navigator.mediaSession.setActionHandler('play', async () => {
+                        if (audioCtx && audioCtx.state === 'suspended') await audioCtx.resume();
+                        setMediaSessionMuted(false);
+                    });
+                    navigator.mediaSession.setActionHandler('pause', () => setMediaSessionMuted(true));
+                    navigator.mediaSession.setActionHandler('stop', stopAll);
+                } catch (e) {
+                    console.warn('SoundTherapy: Media session controls are not fully supported.', e);
+                }
+            }
+
+            // Some browsers suspend Web Audio when a backgrounded page becomes active again.
+            // Resume only on return to the page and only while a therapy sound is selected.
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) updateTimerFromClock();
+                if (!document.hidden && audioCtx && audioCtx.state === 'suspended' && (noiseSource || ambientSource)) {
+                    audioCtx.resume().then(handleSoundAudioStateChange).catch(e => {
+                        console.warn('SoundTherapy: Audio resume requires another user interaction.', e);
+                    });
+                }
+            });
 
             const eqBands = [2000, 4000, 8000, 12000];
 
@@ -265,6 +336,7 @@
                 updateLabels();
                 updateStatusDots(); // Call on load
                 setupStepButtons();
+                installMediaSessionHandlers();
                 document.getElementById('useHearingProfile').checked = loadSetting('st_use_hp', 'false') === 'true';
                 document.getElementById('useHearingProfile').onchange = (e) => {
                     saveSetting('st_use_hp', e.target.checked);
@@ -350,6 +422,7 @@
                 // Check if context is closed or missing
                 if (!audioCtx || audioCtx.state === 'closed') {
                     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    audioCtx.addEventListener('statechange', handleSoundAudioStateChange);
                 }
 
                 // Ensure generator is always attached to current context
@@ -425,12 +498,14 @@
 
             async function playNoise(type, btn) {
                 await initAudio();
+                if (mediaSessionMuted) setMediaSessionMuted(false);
 
                 // Use real-time crossfade if the high-precision engine is already active
                 if (noiseSource && noiseSource.engineType === 'worklet' && typeof noiseSource.updateColor === 'function') {
                     noiseSource.updateColor(type);
                     setActiveBtn(btn, '.noise-btn');
                     document.getElementById('status').textContent = `Playing ${type} noise...`;
+                    updateSoundMediaSession();
                     updateStatusDots();
                     return;
                 }
@@ -463,6 +538,7 @@
                     noiseSource.connect(gainNode);
                     noiseSource.start();
                     document.getElementById('status').textContent = `Playing ${type} noise...`;
+                    updateSoundMediaSession();
                     drawViz();
                 } else if (noiseSource) {
                     try { noiseSource.disconnect(); } catch (e) { }
@@ -475,6 +551,7 @@
 
             async function playSample(type, btn) {
                 await initAudio();
+                if (mediaSessionMuted) setMediaSessionMuted(false);
                 stopAmbient(); // Stop existing ambient sample
                 setActiveBtn(btn, '.ambient-btn');
 
@@ -501,6 +578,7 @@
                         });
                         ambientSource = audio;
                         document.getElementById('status').textContent = `Playing ${type} sound...`;
+                        updateSoundMediaSession();
                         updateStatusDots(); // Call when ambient sound starts
                     }
                 } catch (e) {
@@ -521,6 +599,7 @@
 
                 if (pacerActive) {
                     initAudio();
+                    if (mediaSessionMuted) setMediaSessionMuted(false);
                     audioCtx._expectingSound = true;
                     pacerOsc = audioCtx.createOscillator();
                     pacerGain = audioCtx.createGain();
@@ -564,6 +643,8 @@
                 if (phase === 'Inhale') pacerGain.gain.setTargetAtTime(0.1, now, 1.0);
                 else if (phase === 'Hold') pacerGain.gain.setTargetAtTime(0.05, now, 0.5);
                 else pacerGain.gain.setTargetAtTime(0, now, 2.0);
+                pacerTargetGain = phase === 'Inhale' ? 0.1 : phase === 'Hold' ? 0.05 : 0;
+                if (mediaSessionMuted) pacerGain.gain.setValueAtTime(0, now);
 
                 pacerTimeout = setTimeout(() => {
                     if (phase === 'Inhale') runPacerStep('Hold', 7000, 'none');
@@ -572,7 +653,13 @@
                 }, duration);
             }
 
-            function setVolume(v) { if (gainNode) gainNode.gain.value = v / 100; document.getElementById('volInput').value = v; saveSetting('st_vol', v); updateStatusDots(); }
+            function setVolume(v) {
+                if (gainNode) gainNode.gain.value = mediaSessionMuted ? 0 : v / 100;
+                document.getElementById('volInput').value = v;
+                saveSetting('st_vol', v);
+                if (timerSleepFadeActive && timerEndAt > Date.now()) scheduleSleepFade();
+                updateStatusDots();
+            }
             function setBalance(v) {
                 if (pannerNode) pannerNode.pan.value = v;
                 document.getElementById('balInput').value = v;
@@ -597,6 +684,7 @@
                 document.getElementById('status').textContent = "";
                 document.querySelectorAll('.noise-btn').forEach(b => b.classList.remove('active'));
                 if (audioCtx) audioCtx._expectingSound = !!(noiseSource || ambientSource || pacerActive);
+                updateSoundMediaSession();
                 updateStatusDots(); // Call when noise stops
             }
 
@@ -609,10 +697,13 @@
                 document.getElementById('status').textContent = "";
                 document.querySelectorAll('.ambient-btn').forEach(b => b.classList.remove('active'));
                 if (audioCtx) audioCtx._expectingSound = !!(noiseSource || ambientSource || pacerActive);
+                updateSoundMediaSession();
                 updateStatusDots(); // Call when ambient stops
             }
 
             function stopAll() {
+                mediaSessionMuted = false;
+                pacerTargetGain = 0;
                 stopNoise();
                 stopAmbient();
                 stopPacer();
@@ -651,6 +742,7 @@
 
             function resetToDefaults() {
                 if (confirm("Reset all sound settings and Zen parameters to their defaults?")) {
+                    stopAll();
                     resetZenSettings();
                     resetModuleSettings(['st_']);
                 }
@@ -658,26 +750,55 @@
             window.resetToDefaults = resetToDefaults;
 
             function startTimer() {
-                const minutes = parseInt(document.getElementById("timer").value);
-                let rem = minutes * 60;
+                const minutes = Math.min(120, Math.max(1, parseInt(document.getElementById("timer").value, 10) || 1));
                 clearInterval(timerInterval);
-                const useSleepFade = document.getElementById('sleepMode').checked;
+                const timerDisplay = document.getElementById("timerDisplay");
+                if (audioCtx && gainNode) {
+                    gainNode.gain.cancelScheduledValues(audioCtx.currentTime);
+                    gainNode.gain.setValueAtTime(mediaSessionMuted ? 0 : parseFloat(document.getElementById('volume').value) / 100, audioCtx.currentTime);
+                }
+                timerDurationMinutes = minutes;
+                timerEndAt = Date.now() + minutes * 60 * 1000;
+                timerSleepFadeActive = document.getElementById('sleepMode').checked && minutes > 1;
+                if (timerSleepFadeActive) scheduleSleepFade();
+                timerDisplay.innerText = `Time left: ${minutes}:00`;
+                timerInterval = setInterval(updateTimerFromClock, 1000);
+            }
 
-                timerInterval = setInterval(() => {
-                    rem--; document.getElementById("timerDisplay").innerText = "Time left: " + Math.floor(rem / 60) + ":" + (rem % 60).toString().padStart(2, '0');
+            function scheduleSleepFade() {
+                if (!audioCtx || !gainNode || !timerEndAt || !timerSleepFadeActive) return;
+                const nowMs = Date.now();
+                const remainingMs = Math.max(0, timerEndAt - nowMs);
+                if (!remainingMs) return;
 
-                    if (useSleepFade && rem === 60 && gainNode && audioCtx) {
-                        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 60);
-                    }
+                const now = audioCtx.currentTime;
+                const currentGain = mediaSessionMuted ? 0 : parseFloat(document.getElementById('volume').value) / 100;
+                const fadeStart = now + Math.max(0, (remainingMs - 60000) / 1000);
+                const fadeEnd = now + remainingMs / 1000;
+                gainNode.gain.cancelScheduledValues(now);
+                gainNode.gain.setValueAtTime(currentGain, now);
+                if (fadeStart > now) gainNode.gain.setValueAtTime(currentGain, fadeStart);
+                gainNode.gain.linearRampToValueAtTime(0, fadeEnd);
+            }
 
-                    if (rem <= 0) {
-                        logUsageMinutes(minutes);
-                        stopAll();
-                        clearInterval(timerInterval);
-                        document.getElementById("timerDisplay").innerText = "Complete";
-                        refreshUsageUI();
-                    }
-                }, 1000);
+            function updateTimerFromClock() {
+                if (!timerEndAt) return;
+                const remainingSeconds = Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000));
+                if (remainingSeconds > 0) {
+                    document.getElementById("timerDisplay").innerText = `Time left: ${Math.floor(remainingSeconds / 60)}:${(remainingSeconds % 60).toString().padStart(2, '0')}`;
+                    return;
+                }
+
+                const completedMinutes = timerDurationMinutes;
+                timerEndAt = 0;
+                timerDurationMinutes = 0;
+                timerSleepFadeActive = false;
+                clearInterval(timerInterval);
+                timerInterval = null;
+                logUsageMinutes(completedMinutes);
+                stopAll();
+                document.getElementById("timerDisplay").innerText = "Complete";
+                refreshUsageUI();
             }
 
             function getReportData() {

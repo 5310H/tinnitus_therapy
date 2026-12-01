@@ -231,7 +231,14 @@
     <canvas id="decorrelationViz" class="decorrelation-canvas"></canvas>
   </div>
   <script>
-    let ctx, playing = false, nodesL, nodesR, audioL, audioR, timerInterval = null, analyserL, analyserR, rafViz, rafVolViz, globalMasterGain, liveStream, eqNodesL = [], eqNodesR = [];
+    let ctx, playing = false, nodesL, nodesR, audioL, audioR, timerCancel = null, analyserL, analyserR, rafViz, rafVolViz, globalMasterGain, liveStream, eqNodesL = [], eqNodesR = [];
+    const backgroundAudioSession = window.installTherapyMediaSession({
+      title: 'Decorrelated Noise Therapy',
+      getContext: () => ctx,
+      isActive: () => playing,
+      getGainParam: () => globalMasterGain && globalMasterGain.gain,
+      stop
+    });
     const BUF_SIZE = 2 * 44100;
     const eqBands = [2000, 4000, 8000, 12000];
     window.lastValidationStatus = "Not Validated";
@@ -519,6 +526,8 @@
       }
 
       playing = true;
+      backgroundAudioSession.refresh();
+      if (timerCancel) timerCancel.refresh();
       document.getElementById('toggleBtn').textContent = 'Stop';
       document.getElementById('toggleBtn').className = 'big-btn stop-btn';
       drawVolumeViz();
@@ -528,6 +537,7 @@
     }
 
     function stop() {
+      if (timerCancel) { timerCancel.cancel(); timerCancel = null; }
       if (nodesL && nodesL.src) {
         try { nodesL.src.pause(); } catch (e) { /* BufferSource doesn't have pause */ }
         try { nodesL.src.stop(); } catch (e) { /* Audio element doesn't have stop */ }
@@ -542,6 +552,7 @@
       if (ctx) ctx._expectingSound = false;
       if (ctx) { ctx.close(); ctx = null }
       playing = false;
+      backgroundAudioSession.refresh();
       eqNodesL = []; eqNodesR = [];
       if (rafViz) cancelAnimationFrame(rafViz); // Stop visualization loop
       if (rafVolViz) cancelAnimationFrame(rafVolViz);
@@ -738,20 +749,21 @@
     }
 
     function startTimer() {
-      const minutes = parseInt(document.getElementById("timerInput").value);
-      let remaining = minutes * 60;
-      clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        remaining--;
-        document.getElementById("timerDisplay").textContent = "Time left: " + Math.floor(remaining / 60) + ":" + (remaining % 60).toString().padStart(2, '0');
-        if (remaining <= 0) {
+      const minutes = Math.min(120, Math.max(1, parseInt(document.getElementById("timerInput").value, 10) || 1));
+      if (timerCancel) timerCancel.cancel();
+      timerCancel = window.startWallClockTherapyTimer(minutes * 60, {
+        getAudioContext: () => ctx,
+        getGainParams: () => globalMasterGain ? [globalMasterGain.gain] : [],
+        onTick: remaining => {
+          document.getElementById("timerDisplay").textContent = "Time left: " + Math.floor(remaining / 60) + ":" + (remaining % 60).toString().padStart(2, '0');
+        },
+        onComplete: () => {
           logUsageMinutes(minutes);
           stop();
-          clearInterval(timerInterval);
           document.getElementById("timerDisplay").textContent = "Session complete";
           refreshUsageUI();
         }
-      }, 1000);
+      });
     }
 
     document.getElementById('lockLR').onchange = (e) => {

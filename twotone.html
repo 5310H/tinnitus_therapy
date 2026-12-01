@@ -143,6 +143,7 @@
             if (oscA) { try { oscA.stop(); } catch (e) { } oscA = null; }
             if (oscB) { try { oscB.stop(); } catch (e) { } oscB = null; }
         }
+        window.stopInteractiveAudioWhenHidden(stopAudio);
 
         function saveToNotch(type) {
             const freq = document.getElementById(`freq${type}Slider`).value;

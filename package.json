@@ -6,6 +6,6 @@
     "run": "./my_c_program",
     "clean": "rm -rf build/ bin/",
     "release": "node sync-version.js --push",
-    "test": "python3 test_script.py"
+    "test": "node test-worklet.js && node test-background-audio.js"
   }
 }

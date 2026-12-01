@@ -190,6 +190,7 @@
             function stopTone() {
                 if (osc) { try { osc.stop(); } catch (e) { } osc = null; }
             }
+            window.stopInteractiveAudioWhenHidden(stopTone);
 
             function saveThreshold(freq) {
                 const idx = freqs.indexOf(freq);

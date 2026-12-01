@@ -37,15 +37,20 @@
     </div>
     <script>
         window.onload = () => initNav("The spectrogram allows you to see the 'shape' of sound. For Notch Therapy, the area of silence should appear as a dark gap in the colored visualization.");
-        let ctx, analyser, source, raf, streamRef = null;
+        let ctx, analyser, source, raf, streamRef = null, captureGeneration = 0;
         let audioCtx = null;
 
         function start() {
             stop();
+            const requestGeneration = ++captureGeneration;
             if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             if (audioCtx.state === 'suspended') audioCtx.resume();
 
             navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+                if (requestGeneration !== captureGeneration || document.hidden || !audioCtx || audioCtx.state === 'closed') {
+                    stream.getTracks().forEach(track => track.stop());
+                    return;
+                }
                 streamRef = stream;
                 source = audioCtx.createMediaStreamSource(stream);
                 analyser = audioCtx.createAnalyser();
@@ -58,12 +63,16 @@
         }
 
         function stop() {
+            captureGeneration++;
             if (raf) cancelAnimationFrame(raf);
+            if (source) { try { source.disconnect(); } catch (e) { } source = null; }
             if (streamRef) {
                 streamRef.getTracks().forEach(track => track.stop());
                 streamRef = null;
             }
+            if (audioCtx) { audioCtx.close(); audioCtx = null; }
         }
+        window.stopInteractiveAudioWhenHidden(stop);
 
         function draw() {
             const canvas = document.getElementById("spec");

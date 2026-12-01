@@ -702,7 +702,14 @@
             { text: "Tense your entire body at once... Hold... and let it all go.", duration: 10000 },
             { text: "Sit in the stillness for 60 seconds. Observe your tinnitus as just a neutral sound.", duration: 60000 }
         ];
-        let pmrActive = false, pmrIdx = 0, pmrTimer, pmrAudioCtx = null;
+        let pmrActive = false, pmrIdx = 0, pmrTimer, pmrAudioCtx = null, pmrMasterGain = null, pmrStepDeadline = 0, pmrCueOscillators = [];
+        const pmrBackgroundAudioSession = window.installTherapyMediaSession({
+            title: 'CBT Progressive Muscle Relaxation',
+            getContext: () => pmrAudioCtx,
+            isActive: () => pmrActive || pmrCueOscillators.length > 0,
+            getGainParam: () => pmrMasterGain && pmrMasterGain.gain,
+            stop: stopPMR
+        });
 
         function handlePMR() {
             if (pmrActive) startPMR();
@@ -710,55 +717,115 @@
             else showPreFlight(() => startPMR());
         }
 
-        function playPmrCue(freq = 440) {
+        function ensurePmrAudioGraph() {
             if (!pmrAudioCtx) pmrAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            if (pmrAudioCtx.state === 'suspended') pmrAudioCtx.resume();
+            if (!pmrMasterGain) {
+                pmrMasterGain = pmrAudioCtx.createGain();
+                pmrMasterGain.connect(pmrAudioCtx.destination);
+            }
+        }
+
+        function playPmrCue(freq = 440, startAt = null) {
+            ensurePmrAudioGraph();
+            const when = startAt === null ? pmrAudioCtx.currentTime : Math.max(startAt, pmrAudioCtx.currentTime);
             const osc = pmrAudioCtx.createOscillator();
             const g = pmrAudioCtx.createGain();
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, pmrAudioCtx.currentTime);
-            g.gain.setValueAtTime(0, pmrAudioCtx.currentTime);
-            g.gain.linearRampToValueAtTime(0.1, pmrAudioCtx.currentTime + 0.1);
-            g.gain.exponentialRampToValueAtTime(0.001, pmrAudioCtx.currentTime + 1.5);
-            osc.connect(g).connect(pmrAudioCtx.destination);
-            osc.start();
-            osc.stop(pmrAudioCtx.currentTime + 1.5);
+            osc.frequency.setValueAtTime(freq, when);
+            g.gain.setValueAtTime(0, when);
+            g.gain.linearRampToValueAtTime(0.1, when + 0.1);
+            g.gain.exponentialRampToValueAtTime(0.001, when + 1.5);
+            osc.connect(g).connect(pmrMasterGain);
+            osc.start(when);
+            osc.stop(when + 1.5);
+            pmrCueOscillators.push(osc);
+            osc.onended = () => {
+                pmrCueOscillators = pmrCueOscillators.filter(item => item !== osc);
+                pmrBackgroundAudioSession.refresh();
+            };
         }
 
-        function startPMR() {
+        function stopPmrCueSchedule() {
+            pmrCueOscillators.forEach(osc => { try { osc.stop(); } catch (e) { } });
+            pmrCueOscillators = [];
+        }
+
+        function schedulePmrCueSequence(startIndex = 0, firstDelay = 0) {
+            let when = pmrAudioCtx.currentTime + firstDelay;
+            for (let i = startIndex; i < pmrSteps.length; i++) {
+                playPmrCue(i === pmrSteps.length - 1 ? 329.63 : 440, when);
+                when += pmrSteps[i].duration / 1000;
+            }
+            playPmrCue(523.25, when);
+        }
+
+        function stopPMR() {
+            clearTimeout(pmrTimer);
+            stopPmrCueSchedule();
+            pmrActive = false;
+            const btn = document.getElementById('pmrBtn');
+            btn.textContent = 'Start PMR Sequence'; btn.classList.replace('stop-btn', 'play-btn');
+            document.getElementById('pmrStepText').textContent = 'Ready to begin?';
+            document.getElementById('pmrProgressBar').style.width = '0%';
+            pmrBackgroundAudioSession.refresh();
+        }
+
+        async function startPMR() {
             if (pmrActive) {
-                clearTimeout(pmrTimer);
-                pmrActive = false;
-                const btn = document.getElementById('pmrBtn');
-                btn.textContent = "Start PMR Sequence"; btn.classList.replace('stop-btn', 'play-btn');
-                document.getElementById('pmrStepText').textContent = "Ready to begin?";
-                document.getElementById('pmrProgressBar').style.width = "0%";
+                stopPMR();
                 return;
             }
+            ensurePmrAudioGraph();
+            if (pmrAudioCtx.state === 'suspended') await pmrAudioCtx.resume();
             pmrActive = true; pmrIdx = 0;
             const btn = document.getElementById('pmrBtn');
             btn.textContent = "Stop Sequence"; btn.classList.replace('play-btn', 'stop-btn');
+            schedulePmrCueSequence();
+            pmrBackgroundAudioSession.refresh();
+            pmrStepDeadline = Date.now() + pmrSteps[0].duration;
             runPmrStep();
         }
 
         function runPmrStep() {
             if (!pmrActive) return;
+            const now = Date.now();
+            while (pmrIdx < pmrSteps.length && now >= pmrStepDeadline) {
+                pmrIdx++;
+                if (pmrIdx < pmrSteps.length) pmrStepDeadline += pmrSteps[pmrIdx].duration;
+            }
             if (pmrIdx >= pmrSteps.length) {
                 document.getElementById('pmrStepText').textContent = "Sequence complete. You are relaxed and safe.";
                 document.getElementById('pmrBtn').textContent = "Restart PMR Sequence";
                 document.getElementById('pmrProgressBar').style.width = "100%";
-                playPmrCue(523.25); // Completion chime
+                if (pmrAudioCtx && pmrAudioCtx.state === 'suspended') stopPmrCueSchedule();
                 pmrActive = false;
+                pmrBackgroundAudioSession.refresh();
                 return;
             }
             const step = pmrSteps[pmrIdx];
             document.getElementById('pmrStepText').textContent = step.text;
             const progress = (pmrIdx / pmrSteps.length) * 100;
             document.getElementById('pmrProgressBar').style.width = progress + "%";
-            playPmrCue(pmrIdx === pmrSteps.length - 1 ? 329.63 : 440);
-            pmrIdx++;
-            pmrTimer = setTimeout(runPmrStep, step.duration);
+            pmrTimer = setTimeout(runPmrStep, Math.max(10, pmrStepDeadline - Date.now()));
         }
+
+        document.addEventListener('visibilitychange', async () => {
+            if (document.hidden || !pmrActive || !pmrAudioCtx) return;
+            if (pmrAudioCtx.state === 'suspended') {
+                try {
+                    await pmrAudioCtx.resume();
+                    clearTimeout(pmrTimer);
+                    stopPmrCueSchedule();
+                    runPmrStep();
+                    if (pmrActive) schedulePmrCueSequence(pmrIdx, Math.max(0, (pmrStepDeadline - Date.now()) / 1000));
+                } catch (e) {
+                    console.warn('CBT: PMR audio resume requires interaction.', e);
+                }
+            } else {
+                clearTimeout(pmrTimer);
+                runPmrStep();
+            }
+        });
 
         function showAILoading() {
             const box = document.getElementById('aiHubResponse');

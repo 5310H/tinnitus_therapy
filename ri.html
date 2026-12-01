@@ -107,7 +107,14 @@
 
             // Use the robust noise generator attached to the context (setup in nav.js)
             noise = await audioCtx.generator.createSafeNoiseNode(color);
-            if (!noise) return;
+            if (!noise || document.hidden || !audioCtx || audioCtx.state === 'closed') {
+                if (noise) {
+                    try { if (typeof noise.stop === 'function') noise.stop(); } catch (e) { }
+                    try { if (typeof noise.disconnect === 'function') noise.disconnect(); } catch (e) { }
+                }
+                noise = null;
+                return;
+            }
 
             document.getElementById('startMaskingBtn').classList.replace('play-btn', 'stop-btn');
             document.getElementById('startMaskingBtn').textContent = 'Masking...';
@@ -156,6 +163,34 @@
             alert("Result saved: " + finalTime.toFixed(1) + " seconds of suppression.");
             location.reload();
         }
+
+        function abortRITest() {
+            clearInterval(maskingTimeout);
+            clearInterval(measureInterval);
+            if (noise) {
+                try { if (typeof noise.stop === 'function') noise.stop(); } catch (e) { }
+                try { if (typeof noise.disconnect === 'function') noise.disconnect(); } catch (e) { }
+            }
+            if (audioCtx) {
+                audioCtx._expectingSound = false;
+                audioCtx.close();
+                audioCtx = null;
+            }
+            noise = null;
+            gain = null;
+            isMasking = false;
+            startTime = null;
+            document.getElementById('step1').style.display = 'block';
+            document.getElementById('step2').style.display = 'none';
+            document.getElementById('step3').style.display = 'none';
+            document.getElementById('timer').textContent = '60';
+            document.getElementById('pBar').style.width = '100%';
+            const startButton = document.getElementById('startMaskingBtn');
+            startButton.classList.replace('stop-btn', 'play-btn');
+            startButton.textContent = 'Start 60s Masking';
+            document.getElementById('stopwatch').textContent = '0.0s';
+        }
+        window.stopInteractiveAudioWhenHidden(abortRITest);
 
         function resetHistory() {
             if (confirm("Permanently clear your Residual Inhibition history?")) {

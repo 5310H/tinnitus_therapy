@@ -95,6 +95,7 @@
                 if (raf) cancelAnimationFrame(raf);
                 document.getElementById("progressBar").style.width = "0%";
             }
+            window.stopInteractiveAudioWhenHidden(stop);
             document.getElementById("start").onclick = start;
             document.getElementById("stop").onclick = stop;
 
@@ -103,6 +104,7 @@
                     resetModuleSettings(['sweep_']);
                 }
             }
+            function getReportData() {
             return {
                 "Sweep Range": "20 Hz to 20,000 Hz",
                 "Volume Level": document.getElementById('volSlider').value + "%"

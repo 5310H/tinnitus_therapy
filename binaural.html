@@ -178,6 +178,13 @@
 
     <script>
         let oscL, oscR, pannerNode, masterGain, playing = false, binauralViz = null;
+        const backgroundAudioSession = window.installTherapyMediaSession({
+            title: 'Binaural Beat Entrainment',
+            getContext: () => window.audioCtx,
+            isActive: () => playing,
+            getGainParam: () => masterGain && masterGain.gain,
+            stop
+        });
 
         window.onload = () => {
             initNav(`
@@ -333,6 +340,7 @@
 
             oscL.start(); oscR.start();
             playing = true;
+            backgroundAudioSession.refresh();
             updateUI();
             startVisualizer(); // Call to start visualizer
             document.getElementById('toggleBtn').textContent = "Stop Therapy";
@@ -343,6 +351,7 @@
             if (oscL) { oscL.stop(); oscL = null; }
             if (oscR) { oscR.stop(); oscR = null; }
             playing = false;
+            backgroundAudioSession.refresh();
             document.getElementById('toggleBtn').textContent = "Start Binaural Therapy";
             document.getElementById('toggleBtn').className = "big-btn play-btn";
             document.getElementById('status').textContent = "Stopped";
