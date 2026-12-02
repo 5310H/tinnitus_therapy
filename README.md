@@ -2,11 +2,11 @@
 Publicly viewable, browser‑based sound therapy tools for personal, non‑commercial research and experimentation.
 
 ## Executive Abstract
-The Trahreg Tinnitus Therapy Suite is a research-oriented platform providing evidence-based auditory stimulation tools implemented entirely in-browser. By leveraging high-precision DSP and client-side AI, the suite enables users and clinicians to explore personalized habituation protocols including Notch Therapy, Acoustic CR, and Bimodal Neuromodulation.
+The Trahreg Tinnitus Therapy Suite is a research-oriented platform providing browser-based auditory stimulation tools. Its audio engine runs in the browser; optional AI features connect to Google Gemini using a key supplied by the user. The suite enables users and clinicians to explore protocols including Notch Therapy, Acoustic CR, and Bimodal Neuromodulation.
 
 **Official Clinical Access:** [https://tinnitus.trahreg.com](https://tinnitus.trahreg.com)
 
-This project features a high-precision engine that supports internal noise generators, custom media uploads, live system audio capture, and advanced AI-powered features using Google Gemini.
+This project features an in-browser audio engine that supports internal noise generators, custom media uploads, live system audio capture, and optional AI features using a user-provided Google Gemini API key. AI requests are sent to Google; review request content and provider terms before use.
 
 
 ---
@@ -51,7 +51,7 @@ Psychological tools for tinnitus habituation, including:
 Algorithmically generated therapy suggestions based on current THI (distress) and MML (loudness) assessments.
 
 ### **9. AI-Powered Features (Google Gemini)**
-Leveraging Google Gemini for enhanced therapeutic support and insights. All AI processing is performed client-side, with anonymized data, ensuring your privacy:
+Optional features use a Google Gemini API key supplied by the user. Requests are sent to Google and may include user-entered text or selected local history, depending on the feature. Do not send identifying or sensitive information:
 - **"Spike" De-escalator:** Immediate CBT reframing and coping strategies during tinnitus spikes.
 - **Adaptive Soundscape Designer:** AI-suggested "Sound Recipes" based on your tinnitus description (e.g., "high-pitched hiss" -> "Brown Noise with Crickets").
 - **Intelligent Log Correlation:** Identifies non-obvious patterns and triggers from your local usage data (e.g., "distress higher with less sleep").
@@ -89,8 +89,8 @@ The suite includes an automated validation engine to ensure therapy integrity:
 - **Actionable Recommendations:** Provides automated troubleshooting for common system issues (e.g., detecting "Shallow Notch" errors caused by browser audio enhancers).
 
 ## 📖 User Documentation
-### **Comprehensive User Manual (v2026.06.30)**
-The suite includes a dynamic PDF generation engine (accessible under Settings) that compiles all module documentation into a single, printable reference guide (v2026.06.30). The manual includes:
+### **Comprehensive User Manual**
+The suite includes a dynamic PDF generation engine (accessible under Settings) that compiles module documentation into a printable reference guide. The manual includes:
 - **Getting Started:** Quick Start Guide, Clinical Protocols, and the "Path to Relief" workflow.
 - **Detailed Protocols:** In-depth setup for the "Mixing Point," 24/7 Enrichment, and lateral inhibition strategies.
 - **Therapy Modules:** Technical documentation for Notch, CR, Dual-Stimulus, Sound, Binaural, and Decorrelated therapies.
@@ -184,7 +184,7 @@ These approaches are widely used in tinnitus management and research.
 
 ## 🛠 Development & Releases
 
-This project uses a monthly versioning strategy. To create a new monthly snapshot:
+The current project version is **2026.12.04**. To create a new snapshot:
 
 1. **Sync & Release (One-Click Setup):**
    - **Sidebar Icon:** Drag the **NPM SCRIPTS** section from the Explorer to the far-left Activity Bar to create a dedicated release icon.
@@ -205,7 +205,7 @@ Snapshots can be downloaded or viewed via the **Releases** tab on GitHub.
 
 ## Offline Use
 
-The suite can be installed as a Progressive Web App (PWA) from its HTTPS-hosted site. Each app and therapy page registers the suite-wide service worker. After the first successful online load, its app pages and core files are cached for offline use. Settings and therapy logs stay in the browser's local storage. Each nature-sound MP3 is cached the first time it is played online.
+The suite can be installed as a Progressive Web App (PWA) from its HTTPS-hosted site. On Android Chrome, use the dashboard's **Install app** button or Chrome's **⋮ > Install app** menu. If unavailable, choose **Add to Home screen**. Other browsers may use different menu labels. Each app and therapy page registers the suite-wide service worker. After the first successful online load, its app pages and core files are cached for offline use. Settings and therapy logs stay in the browser's local storage. Each nature-sound MP3 is cached the first time it is played online.
 
 The core therapy and support tools work offline after installation, but the suite is not fully offline: AI features require an internet connection, and PDF export requires its optional library from a CDN. External links and feedback submission also require internet access.
 
@@ -224,17 +224,14 @@ Consult a qualified professional for clinical tinnitus care.
 ---
 
 ## 🛡️ Security & Privacy
-This suite is designed with a "Privacy-First" architecture:
-- **Local-Only Processing:** Audio DSP and therapy logs never leave your device.
-- **Anonymized AI:** Data sent to Gemini is stripped of identifying markers.
-- **Dependency Auditing:** Third-party libraries are periodically reviewed for vulnerabilities. Users are encouraged to run `npm audit` if installing via a node environment.
+Audio processing and saved therapy records are handled locally in the browser. AI features send the information needed for the selected request to Google's Gemini service using your API key. User-entered text or selected local history may be included; do not send identifying or sensitive information. The project is not HIPAA-certified and should not be used to store protected health information in a regulated workflow. Users can review the in-app privacy guidance and Google's applicable terms.
 
 ## � Third-Party Libraries & Credits
-This project utilizes several open-source libraries:
-- **Google Generative AI SDK:** For client-side AI insights.
+This project utilizes third-party libraries, including:
+- **Google Generative AI SDK:** For requests to Google Gemini.
 - **html2pdf.js:** For clinical report generation.
 
 ## 📄 License
-The project-owned materials in new releases may be used, modified, and shared without charge for non-commercial purposes under the **Trahreg Non-Commercial Software License** in `LICENSE`. Selling the code or using it in a commercial product or service is prohibited. This is a custom restrictive license, not an open-source license. Third-party components retain their own license terms. Recipients of earlier versions marked GPLv3 may retain the GPL rights for those copies, including commercial redistribution; this change does not retroactively revoke them.
+The project-owned materials in new releases may be used, modified, and shared without charge for non-commercial purposes under the **Trahreg Non-Commercial Software License** in `LICENSE`. Selling the code or using it in a commercial product or service is prohibited. This is a custom restrictive license, not an open-source license. Third-party components retain their own license terms. Previously published versions marked GPLv3 retain the rights granted with those copies, including commercial redistribution; this change does not retroactively revoke them.
 
 This GitHub repository remains public. GitHub's terms allow users to view and fork public repositories, so this license does not hide the source code or prevent access to the repository. Make the repository private if you need to restrict who can access the source.

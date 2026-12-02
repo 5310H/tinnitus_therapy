@@ -743,7 +743,7 @@
                                     <li class="inc">30. <a href="#sec-28">User Experience Tips</a> <span
                                             class="page-ref"></span>
                                     </li>
-                                    <li class="inc">31. <a href="#sec-29">HIPAA Compliance & Privacy</a> <span
+                                    <li class="inc">31. <a href="#sec-29">Privacy & Data Handling</a> <span
                                             class="page-ref"></span></li>
                                     <li class="inc">32. <a href="#sec-30">Data Portability: Backup & Restore</a> <span
                                             class="page-ref"></span></li>
@@ -903,8 +903,8 @@
                                     Notch Therapy and Acoustic CR.</li>
                                 <li><b>Clinical Transparency:</b> Tools to measure Minimum Masking Levels (MML) and
                                     track THI progress.</li>
-                                <li><b>Privacy-First Design:</b> A "Zero-Knowledge" architecture where all data stays on
-                                    your local device.</li>
+                                <li><b>Local Data Storage:</b> Therapy records and settings are stored in your browser;
+                                    optional AI requests send selected information to Google.</li>
                             </ul>
                             <p>Our goal is to facilitate <b>Habituation</b>—the neuroplastic process where the brain
                                 learns to reclassify the tinnitus signal as a neutral, non-threatening background sound.
@@ -1923,8 +1923,10 @@
                 <tbody>
                     <tr>
                         <td>
-                            <p><b>AI-Powered Features (Gemini):</b> Leverages client-side AI (via your own API key) to
-                                provide therapeutic support. All data is anonymized before processing.</p>
+                            <p><b>AI-Powered Features (Gemini):</b> Optional tools use your own API key to send the
+                                information needed for a request to Google's Gemini service. Prompts may include
+                                user-entered text or selected local history. Do not submit identifying or sensitive
+                                information.</p>
                             <ul>
                                 <li><b>"Spike" De-escalator:</b> Provides immediate CBT reframing during periods of high
                                     distress.</li>
@@ -2766,8 +2768,15 @@
                                     clinician may need to adjust your hearing aid settings or notch calibration.</li>
                             </ul>
 
-                            <p><b>Home Screen Install:</b> Use "Add to Home Screen" on iOS/Android to install the suite
-                                as a PWA. This improves background audio reliability and removes the address bar.</p>
+                            <h3>Install on Android</h3>
+                            <p>Open the suite in Android Chrome while online. If the dashboard's <b>Install app</b>
+                                button is available, use it. You can also open Chrome's <b>⋮</b> menu and choose
+                                <b>Install app</b>; if that option is not shown, choose <b>Add to Home screen</b>.
+                                Other Android browsers may use different menu labels. On iOS, use the browser's
+                                <b>Add to Home Screen</b> option.</p>
+                            <p>Installing the suite as a PWA can improve reliability when the browser is in the
+                                background, but operating systems may still pause or stop audio. Keep the device
+                                charged and check its battery and background-app settings if playback stops.</p>
                             <p><b>Offline Use:</b> After the first successful online load, the PWA caches the suite
                                 pages and core tools. Each nature-sound recording is cached after it is first played
                                 online. Therapy settings and logs remain stored on your device. Cloud AI requires an
@@ -2787,7 +2796,7 @@
                 <thead>
                     <tr>
                         <th style="text-align: left;">
-                            <h1>31. HIPAA Compliance & Privacy</h1>
+                            <h1>31. Privacy & Data Handling</h1>
                         </th>
                     </tr>
                 </thead>
@@ -2795,26 +2804,24 @@
                     <tr>
                         <td>
                             <h2 style="margin-top: 0;">Privacy Policy Statement</h2>
-                            <p>The Trahreg Tinnitus Therapy Suite is committed to protecting your privacy. This
-                                application operates on a "Zero-Knowledge" principle, meaning all your personal health
-                                data, therapy logs, and settings are stored exclusively on your local device (within
-                                your browser's origin-private storage). <b>No data is ever transmitted to or stored on
-                                    our servers, nor is it accessible to the developers.</b> Your privacy is paramount,
-                                and this design ensures full compliance with stringent data protection standards,
-                                including HIPAA.</p>
+                            <p>Therapy logs and settings are stored in your browser on your device. The project does
+                                not provide a user account or cloud synchronization. Optional AI features send the
+                                selected request to Google, and email or feedback features may transmit information
+                                when you choose to use them. The suite is not HIPAA-certified and should not be used
+                                to store protected health information in a regulated clinical workflow.</p>
                             <p>By using this suite, you acknowledge and agree that you are solely responsible for the
                                 management and security of your local data. We recommend regular backups using the
                                 built-in export feature.</p>
 
-                            <p>The Trahreg Suite is engineered with a "Zero-Knowledge" architecture to ensure maximum
-                                privacy and strict adherence to clinical data standards, including HIPAA (Health
-                                Insurance Portability and Accountability Act).</p>
+                            <p>Local browser storage keeps therapy records on the device where they were created.
+                                This describes the app's storage design; it is not a certification or a guarantee of
+                                compliance with healthcare privacy regulations.</p>
 
                             <div
                                 style="background: #fdfdfd; border: 1px solid #ddd; border-radius: 6px; padding: 15px; margin: 15px 0; max-width: 500px; text-align: center;">
                                 <p
                                     style="font-size: 0.7rem; color: #999; margin: 0 0 10px 0; text-transform: uppercase; font-weight: bold;">
-                                    Diagram: Local-Only Data Flow</p>
+                                    Diagram: Local Therapy Record Storage</p>
                                 <svg viewBox="0 0 400 120" style="width: 100%; height: auto;">
                                     <!-- User Device -->
                                     <rect x="20" y="20" width="120" height="80" fill="#f0f2f5" rx="8" stroke="#ccc" />
@@ -2848,43 +2855,40 @@
                                         Servers</text>
                                 </svg>
                                 <p style="font-size: 0.75rem; color: #666; font-style: italic; margin-top: 5px;">Figure:
-                                    Data is stored and processed entirely on your local hardware. No data is sent to
-                                    developers.</p>
+                                    Therapy records are stored locally. Optional AI requests and user-initiated
+                                    feedback or email features can transmit information to external services.</p>
                             </div>
 
-                            <h3>HIPAA Compliance Statement</h3>
-                            <p>Because the Trahreg Suite does not transmit, store, or process Protected Health
-                                Information (PHI) on centralized servers, it is inherently compliant with HIPAA
-                                regulations for clinical use. The application functions entirely within the patient's
-                                local browser environment. The developers of this suite have no access to patient
-                                identities, clinical scores, or therapy logs.</p>
+                            <h3>Clinical Privacy Notice</h3>
+                            <p>The suite is not represented as HIPAA-compliant, certified, or suitable for storing
+                                protected health information in a regulated clinical workflow. Do not enter patient
+                                identifiers or confidential clinical information. Local browser storage is tied to
+                                that browser profile and device, and may be lost if browser data is cleared.</p>
 
-                            <h3>1. Zero-Knowledge Infrastructure</h3>
-                            <p>Standard medical apps store data in a cloud database. The Trahreg Suite does not. Your
-                                data lives exclusively in your browser's <b>Origin-Private Storage</b>. This means your
-                                data is never sent to any external server, including those operated by the developers of
-                                this suite. If you delete your browser data or use a different device, your logs are not
-                                "synced"—they remain only where you created them. You are in full control of your data.
+                            <h3>1. Local Storage and Data Portability</h3>
+                            <p>The suite does not provide a cloud account or synchronize therapy logs between devices.
+                                Therapy records are stored in your browser. Optional AI requests and user-initiated
+                                email or feedback features can send information externally. If you delete browser data
+                                or switch devices, your logs are not automatically synchronized.
                             </p>
 
-                            <h3>2. Clinical Anonymization (AI Features)</h3>
-                            <p>When utilizing the Google Gemini AI features for pattern analysis or clinical summaries,
-                                the suite performs a "Sanitization Pass":</p>
+                            <h3>2. AI Features and External Requests</h3>
+                            <p>AI tools require an API key supplied by the user and send the information needed for
+                                the selected request to Google's Gemini service. Review the request content and
+                                Google's current terms and privacy information before using AI features. Do not submit
+                                names, contact details, patient identifiers, or other sensitive information.</p>
                             <ul>
-                                <li><b>PII Removal:</b> Names, emails, and IP addresses are never included in AI
-                                    prompts.</li>
-                                <li><b>Metric-Only Transmission:</b> Only raw numeric values (THI: 45, Usage: 30m) are
-                                    sent to identify trends.</li>
-                                <li><b>Stateless Processing:</b> Data is processed as a "one-time" request and is not
-                                    used to train the global model when using private API keys.</li>
+                                <li><b>Review before sending:</b> User-entered text and selected local history may be
+                                    included in prompts, depending on the feature.</li>
+                                <li><b>Provider handling:</b> Requests leave the device and are handled under the
+                                    provider's policies and the terms associated with your API key.</li>
                             </ul>
 
                             <h3>3. Patient-Controlled Encryption</h3>
-                            <p>If you choose to store your API key within the suite, it is protected via <b>AES-256 GCM
-                                    encryption</b>. The decryption key is derived from your personal PIN using the
-                                <b>PBKDF2</b> standard (100,000 iterations) and is never stored on a server. This
-                                ensures that even if someone gained physical access to your device, your AI credentials
-                                remain protected.
+                            <p>If you choose to save your API key, the suite encrypts it in browser storage and lets
+                                you lock it with a PIN or recovery code. This is a local safeguard, not protection
+                                against someone who can access your unlocked device or browser session. The key is
+                                used to make requests to Google when you use an AI feature.
                             </p>
 
                             <h3>4. Professional Reporting Security</h3>
@@ -2898,10 +2902,10 @@
                             <p>The Gemini AI integration serves as a therapeutic assistant, not a clinical diagnostic
                                 tool.</p>
                             <ul>
-                                <li><b>What it CAN do:</b> Reframe distressing thoughts using TRT principles, suggest
+                                <li><b>What it can do:</b> Reframe distressing thoughts using TRT principles, suggest
                                     sound recipes based on descriptions, and identify statistical correlations in your
                                     local history.</li>
-                                <li><b>What it CANNOT do:</b> Diagnose hearing loss, prescribe medical treatments, or
+                                <li><b>What it cannot do:</b> Diagnose hearing loss, prescribe medical treatments, or
                                     replace the expertise of an Audiologist or ENT.</li>
                                 <li><b>Technical Note:</b> AI can occasionally "hallucinate" or provide inaccurate
                                     information. Always verify technical settings (like pitch) manually using the
@@ -2919,11 +2923,9 @@
                             </div>
 
                             <h2>Third-Party Libraries and Security Audits</h2>
-                            <p>The Trahreg Suite utilizes a minimal set of carefully selected open-source third-party
-                                libraries to enhance functionality, such as the Google Generative AI SDK for client-side
-                                AI and html2pdf.js for local PDF generation. These libraries are integrated to operate
-                                within the "Zero-Knowledge" framework, meaning they do not compromise your local data
-                                privacy.</p>
+                            <p>The Trahreg Suite uses third-party libraries, including the Google Generative AI SDK
+                                for requests to Gemini and html2pdf.js for local PDF generation. Review the applicable
+                                provider terms before using features that contact external services.</p>
                             <ul>
                                 <li><b>Regular Audits:</b> We commit to regular, manual audits of all third-party
                                     dependencies for known security vulnerabilities.</li>
@@ -2970,9 +2972,9 @@
                 <tbody>
                     <tr>
                         <td>
-                            <p>Because the Trahreg Suite is a "Zero-Knowledge" platform, your data exists only on your
-                                specific device. If you switch computers or clear your browser history, your progress
-                                will be lost unless you have a backup.</p>
+                            <p>Your therapy records are stored in the browser on the device where you created them.
+                                They are not synchronized between devices. If you switch computers or clear your
+                                browser data, your progress may be lost unless you have a backup.</p>
 
                             <h3>How to Create a Secure Backup</h3>
                             <ol>

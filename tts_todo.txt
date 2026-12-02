@@ -100,7 +100,7 @@ Closed:
 Description:
   Implement BLE connection troubleshooter for external hearing aid hardware.
 Notes:
-  Refer to TROUBLESHOOTING_BLE.md for known connection state failures.
+  No BLE troubleshooting guide is currently available.
 Verification:
   Test on physical Android/iOS devices with test firmware.
 
