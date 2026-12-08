@@ -1,6 +1,6 @@
 {
   "name": "project-automation",
-  "version": "2026.12.08.1",
+  "version": "2026.12.08.2",
   "scripts": {
     "build": "node --check server.js && node --check sw.js && node --check pwa-bootstrap.js && node --check storage.js && node --check nav.js && node create-pwa-icons.js",
     "start": "node server.js",

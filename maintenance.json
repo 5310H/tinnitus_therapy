@@ -1,10 +1,10 @@
 {
-  "version": "2026.12.08.1",
+  "version": "2026.12.08.2",
   "date": "December 2026",
   "enabled": false,
   "whatsNew": [
-    "Commercial use and resale of project-owned materials are permitted under the Trahreg Software License",
-    "Attribution and notice conditions apply to shared copies",
-    "Third-party components remain under their own license terms"
+    "Therapy plan prompts compare suite approaches based on the user's stated impact, context, prior experience, and preferences",
+    "The comparison explains evidence limitations and leaves the choice to the user",
+    "The plan and prompt answers stay in local browser storage"
   ]
 }

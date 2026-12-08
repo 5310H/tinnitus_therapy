@@ -65,6 +65,11 @@
         .inline { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; }
         .expectation { margin: 1rem 0; padding: 1rem; border-left: 4px solid var(--accent); border-radius: 0 .5rem .5rem 0; background: var(--surface); line-height: 1.6; }
         .expectation p { margin-bottom: 0; }
+        .option-results { margin: 1rem 0; padding: 1rem; border: 1px solid var(--accent); border-radius: .75rem; background: var(--surface); }
+        .option-results h3 { margin: .25rem 0 .5rem; color: var(--accent); }
+        .option-card { padding: .85rem 0; border-top: 1px solid var(--border); }
+        .option-card:first-of-type { border-top: 0; }
+        .option-card p { margin: .35rem 0; line-height: 1.5; }
         .day-picker { margin: 1rem 0; }
         .day-picker-label { display: block; margin-bottom: .35rem; font-weight: 700; }
         .day-choices { gap: .25rem .8rem; }
@@ -115,16 +120,75 @@
         </header>
 
         <section class="card plan-section">
-            <h2>1. Choose what matters to you</h2>
+            <h2>1. Explore options for reducing tinnitus impact</h2>
+            <p class="muted">A few answers can help you compare suite approaches that may support your goal of reducing tinnitus impact. Your answers stay on this device and do not identify a best treatment or predict what will work.</p>
             <div id="printPlanSummary" class="print-plan-summary" aria-label="Plan summary"></div>
             <div class="plan-grid">
-                <label>What would you like to work on?
+                <label>What part of tinnitus would you most like to change?
                     <select id="domain">
+                        <option value="" selected>Choose a focus</option>
                         <option value="bother">How much tinnitus bothers me</option>
+                        <option value="noticeability">How noticeable or intrusive tinnitus feels</option>
                         <option value="sleep">Sleep</option>
                         <option value="focus">Focus</option>
                         <option value="activities">Doing activities that matter</option>
                         <option value="coping">Feeling able to cope</option>
+                        <option value="unsure">I am not sure yet</option>
+                    </select>
+                </label>
+                <label>When is it most difficult?
+                    <select id="context">
+                        <option value="unsure" selected>I am not sure / it varies</option>
+                        <option value="quiet">Quiet moments or when resting</option>
+                        <option value="bedtime">When falling asleep or during the night</option>
+                        <option value="focus">When reading, working, or concentrating</option>
+                        <option value="stress">During stressful or upsetting moments</option>
+                        <option value="conversation">During conversations or daily activities</option>
+                        <option value="variable">It changes; there is no one main situation</option>
+                    </select>
+                </label>
+                <label>How long have you noticed the tinnitus?
+                    <select id="duration">
+                        <option value="unsure" selected>I am not sure or prefer not to say</option>
+                        <option value="under6">Less than 6 months</option>
+                        <option value="persistent">6 months or longer</option>
+                        <option value="variable">It comes and goes or varies</option>
+                    </select>
+                </label>
+                <label>Which best describes the sound?
+                    <select id="soundQuality">
+                        <option value="unsure" selected>I am not sure or prefer not to say</option>
+                        <option value="tone">Mostly a steady tone, ring, or hum</option>
+                        <option value="noise">Mostly a hiss or noise-like sound</option>
+                        <option value="multiple">More than one sound or pitch</option>
+                        <option value="changing">It changes or is hard to describe</option>
+                    </select>
+                </label>
+                <label>What have you already tried for tinnitus?
+                    <select id="tried">
+                        <option value="unsure" selected>I am not sure / prefer not to say</option>
+                        <option value="none">I have not tried a suite tool yet</option>
+                        <option value="wellness">Wellness, breathing, or CBT-style exercises</option>
+                        <option value="sound">Background or nature sounds</option>
+                        <option value="pitch">Pitch-based or altered sound tools</option>
+                        <option value="several">Several approaches</option>
+                    </select>
+                </label>
+                <label>If you have tried an approach, how did it go?
+                    <select id="experience">
+                        <option value="unsure">Not applicable or not sure</option>
+                        <option value="somehelp">It helped with something I care about</option>
+                        <option value="nochange">I did not notice a useful change</option>
+                        <option value="uncomfortable">It felt uncomfortable or made things harder</option>
+                    </select>
+                </label>
+                <label>Which kind of activity sounds most comfortable to explore?
+                    <select id="preference">
+                        <option value="unsure" selected>I am not sure yet</option>
+                        <option value="open">I am open to options</option>
+                        <option value="guided">Guided coping or relaxation exercises</option>
+                        <option value="softsound">Gentle background sound</option>
+                        <option value="pitchsound">A sound or tone-based experiment</option>
                     </select>
                 </label>
                 <label>Your goal, in your words
@@ -133,14 +197,24 @@
                 <label>Starting impact (0 = none, 10 = very high)
                     <input id="baseline" type="number" min="0" max="10" step="1">
                 </label>
-                <label>Suite strategy you want to try
+                <label>Which suite approach do you want to include in your plan?
                     <select id="strategy">
+                        <option value="">Choose after reviewing the options</option>
                         <option value="cbt">CBT &amp; Wellness skills / education</option>
                         <option value="sound">Sound enrichment</option>
+                        <option value="notch">Notch sound exploration (optional, pitch-based)</option>
+                        <option value="decorrelated">Decorrelated sound (exploratory)</option>
+                        <option value="cr">Coordinated Reset sound (exploratory)</option>
+                        <option value="binaural">Binaural beats (exploratory)</option>
+                        <option value="lenire">Lenire-style sound module (exploratory)</option>
                         <option value="other">A suite sound protocol I chose or discussed with a clinician</option>
                     </select>
                 </label>
             </div>
+            <div class="plan-actions print-hide">
+                <button class="button" id="findOptions" type="button">Compare options for me</button>
+            </div>
+            <div id="optionResults" class="option-results" hidden aria-live="polite"></div>
             <p id="strategyNote" class="muted print-hide"></p>
             <label>What might make this hard? (optional)
                 <select id="obstacle">
@@ -156,7 +230,7 @@
 
             <aside class="expectation">
                 <b>What to expect</b>
-                <p>“I tried it a couple of times and nothing changed” is a common and understandable reaction. A sound strategy may not make tinnitus quieter, and no single approach helps everyone. CBT focuses on reducing tinnitus-related distress and improving daily function; it is not a promise that the sound will disappear. A few tries cannot tell you what will happen over time, but you also do not have to keep using something that feels unhelpful. Use your chosen everyday goal to decide whether it is worth continuing, and discuss persistent distress or questions with a clinician.</p>
+                <p>“I tried it a couple of times and nothing changed” is a common and understandable reaction. Different approaches may target different goals, such as tinnitus-related distress, sleep, concentration, or how noticeable tinnitus feels. No single approach helps everyone, and many suite sound protocols have limited evidence. A few tries do not predict what will happen over time, but you also do not have to keep using something that feels unhelpful. Use your chosen goal and comfort to decide whether an approach is worth continuing, and discuss persistent distress or questions with a qualified professional.</p>
             </aside>
 
             <div class="day-picker print-hide">
@@ -205,7 +279,7 @@
             <h2>3. Try the strategy</h2>
             <p id="nextStep">Save your plan to see your next step.</p>
             <p><a id="launch" class="button" href="cbt.html">Open selected tool</a></p>
-            <p class="muted">For distressing or persistent tinnitus, use this suite alongside appropriate professional care. Current guidance recommends CBT for adults with persistent, bothersome tinnitus; sound enrichment may be an option. Evidence does not establish that every sound protocol works for everyone.</p>
+            <p class="muted">For distressing or persistent tinnitus, use this suite alongside appropriate professional care. Guidelines support clinician-delivered CBT for tinnitus-related distress and include sound enrichment as an option; they do not establish that every suite sound protocol is effective or that one approach will work best for everyone.</p>
         </section>
 
         <section class="card plan-section">
@@ -250,7 +324,7 @@
             <p class="muted">This self-guided plan is not clinician-guided CBT and does not establish a diagnosis.</p>
         </section>
 
-        <section class="card plan-section">
+        <section id="researchPlan" class="card plan-section">
             <h2>Research behind this plan</h2>
             <ul>
                 <li><a href="https://www.entnet.org/resource/cpg-tinnitus-update/" target="_blank" rel="noopener">AAO-HNSF Clinical Practice Guideline: Tinnitus Update (2026)</a> recommends education, outcome assessment, and CBT for persistent, bothersome tinnitus; sound enrichment is an option. It notes evidence gaps for digital programs and sound protocols.</li>

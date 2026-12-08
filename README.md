@@ -90,8 +90,10 @@ The suite includes an automated validation engine to ensure therapy integrity:
 
 ## 📖 User Documentation
 ### **Self-Directed Therapy Plan**
-The home page highlights **My Therapy Plan** as a way to set up a manageable routine for using the suite. Users can:
-- Describe a personal everyday goal, select a suite strategy, choose days and session length, and note likely barriers.
+The home page highlights **My Therapy Plan** as a way to explore approaches that may help reduce tinnitus impact and create a sustainable routine. Users can:
+- Answer prompts about their main goal, when tinnitus is most difficult, approaches already tried, and preferred activity style.
+- Compare suite tools matched to those stated priorities, with evidence context and limitations; the prompts do not determine the best treatment or predict results. Users choose what to explore.
+- Choose a tool, set days and session length, and note likely barriers.
 - Review practical readiness checks for the selected tool and follow a weekly reflection using the suite's local usage log.
 - Optionally enable browser reminders on selected days. Reminders require notification permission and may only appear while the suite is open; background delivery is not guaranteed.
 - Save the plan on the current device, print a concise plan summary, or share/copy the plan text using browser/device sharing.
@@ -193,7 +195,7 @@ These approaches are widely used in tinnitus management and research.
 
 ## 🛠 Development & Releases
 
-The current project version is **2026.12.08.1**. GitHub repository ID: [`5310H/tinnitus_therapy`](https://github.com/5310H/tinnitus_therapy). To create a new snapshot:
+The current project version is **2026.12.08.2**. GitHub repository ID: [`5310H/tinnitus_therapy`](https://github.com/5310H/tinnitus_therapy). To create a new snapshot:
 
 1. **Sync & Release (One-Click Setup):**
    - **Sidebar Icon:** Drag the **NPM SCRIPTS** section from the Explorer to the far-left Activity Bar to create a dedicated release icon.

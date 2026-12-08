@@ -1,5 +1,9 @@
 [
     {
+        "title": "Version 2026.12.08.2 - Personalized Suite Options",
+        "content": "My Therapy Plan asks about the user's priority, context, tinnitus duration and sound description, previous approaches and experience, and preferred activities. It presents relevant suite tools with evidence context and limitations so the user can choose an approach to explore. It does not determine the best treatment or predict outcomes."
+    },
+    {
         "title": "Version 2026.12.08.1 - Commercial Use License Update",
         "content": "The Trahreg Software License now permits commercial use, resale, modification, and redistribution of project-owned materials subject to attribution and notice conditions. Third-party materials remain subject to their own licenses."
     },

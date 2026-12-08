@@ -1,7 +1,7 @@
 {
   "name": "Trahreg Tinnitus Therapy Suite",
   "short_name": "Trahreg",
-  "version": "2026.12.08.1",
+  "version": "2026.12.08.2",
   "description": "Auditory research, education, and therapy tools.",
   "start_url": "index.html",
   "display": "standalone",
