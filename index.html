@@ -153,12 +153,12 @@
 
                 <a class="button" href="notchfinder.html" id="step-pitch"
                     style="text-align: left; padding: 10px; display: flex; justify-content: space-between; align-items: center;">
-                    <span><b style="color:var(--accent)">4. Calibration:</b> <b>Interactive</b> Pitch-matching.</span>
+                    <span><b style="color:var(--accent)">4. Optional Notch setup:</b> Pitch match only if using Notch therapy.</span>
                     <span class="step-status"></span>
                 </a>
-                <a class="button" href="recommended.html" id="step-plan"
+                <a class="button" href="therapy-plan.html" id="step-plan"
                     style="text-align: left; padding: 10px; display: flex; justify-content: space-between; align-items: center; background: var(--success); color: white;">
-                    <span><b style="color:white">5. Your Plan:</b> View personalized recommendations.</span> <span
+                    <span><b style="color:white">5. Your Plan:</b> Set a manageable routine and check readiness.</span> <span
                         class="step-status"></span>
                 </a>
                 <!-- Functional Calibration Wizard Status -->
@@ -166,7 +166,7 @@
                     style="margin-top: 10px; padding: 12px; background: var(--surface); border-radius: 8px; border: 1px solid var(--border); font-size: 0.8rem;">
                     <div
                         style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <span style="font-weight: bold; color: var(--accent);">Wizard Progress</span>
+                        <span style="font-weight: bold; color: var(--accent);">Optional Notch Therapy Setup</span>
                         <span id="wizard-percent" style="color: var(--text-dim); font-weight: bold;">0%</span>
                     </div>
                     <div class="usage-progress" style="margin: 0; height: 6px; background: rgba(255,255,255,0.1);">
@@ -182,8 +182,8 @@
                     </div>
                 </div>
                 <div id="wizard-complete-wrap" style="display: none; margin-top: 10px; padding: 12px; background: rgba(0, 191, 165, 0.1); border-radius: 8px; border: 1px solid var(--accent); text-align: center;">
-                    <p style="margin: 0 0 10px 0; color: var(--accent); font-weight: bold;">✅ Setup 100% Complete</p>
-                    <p style="font-size: 0.8rem; color: var(--text); margin-bottom: 10px;">Your baseline hearing profile and therapy parameters are fully calibrated.</p>
+                    <p style="margin: 0 0 10px 0; color: var(--accent); font-weight: bold;">✅ Notch settings are configured</p>
+                    <p style="font-size: 0.8rem; color: var(--text); margin-bottom: 10px;">This checklist applies only to Notch Therapy. Other strategies have different setup needs; use My Therapy Plan to review the one you chose.</p>
                     <button class="button" style="font-size: 0.75rem; padding: 5px 10px;" onclick="document.querySelector('#card-tests details').open = true; document.getElementById('card-tests').scrollIntoView({behavior: 'smooth', block: 'start'});">Review or Update Settings</button>
                 </div>
             </div>
@@ -210,6 +210,7 @@
                 <a class="button" href="notchfinder.html">Notch Finder</a>
                 <a class="button" href="twotone.html">Two-Tone Comparison</a>
                 <a class="button" href="pitch-stability.html">Pitch Stability</a>
+                <a class="button" href="therapy-plan.html">My Therapy Plan</a>
                 <a class="button" href="sweep.html">Frequency Sweep</a>
                 <a class="button" href="tmc.html">Masking Curve (TMC)</a>
                 <a class="button" href="lg.html">Loudness Growth</a>
@@ -901,13 +902,11 @@
 
             const wizardComplete = profileSet && pitchSet && volumeSet && nwSet;
 
-            const recommendationsViewed = loadSetting('recommendations_viewed', 'false') === 'true';
-
-            // Check if any therapy session has been completed (any logged usage minutes > 0)
-            const usageLog = getJson('usage_log', {});
-            const hasCompletedTherapy = Object.values(usageLog).some(minutes => minutes > 0);
-
-            const planViewed = recommendationsViewed && hasCompletedTherapy;
+            let planViewed = false;
+            try {
+                const therapyPlan = JSON.parse(localStorage.getItem('tts_therapy_plan_v1') || 'null');
+                planViewed = therapyPlan?.version === 1 && !!therapyPlan.plan;
+            } catch (e) { planViewed = false; }
 
             const setStatus = (id, complete) => {
                 const el = document.querySelector(`#${id} .step-status`);

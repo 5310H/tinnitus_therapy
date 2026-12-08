@@ -42,6 +42,33 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
             document.addEventListener('visibilitychange', () => {
                 if (document.visibilityState === 'visible') registration.update().catch(() => {});
             });
+            // Device-local reminders are checked while any suite page is open.
+            const checkTherapyReminder = async () => {
+                try {
+                    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+                    const saved = JSON.parse(localStorage.getItem('tts_therapy_plan_v1') || 'null');
+                    const plan = saved && saved.version === 1 ? saved.plan : null;
+                    if (!plan || !plan.remindersEnabled || !plan.reminderTime || !Array.isArray(plan.days)) return;
+                    const now = new Date();
+                    const duration = plan.reminderDuration;
+                    if (duration !== 'ongoing' && now.getTime() >= Number(plan.reminderStart || 0) + Number(duration || 4) * 7 * 86400000) return;
+                    if (!plan.days.includes(String(now.getDay()))) return;
+                    const [hour, minute] = plan.reminderTime.split(':').map(Number);
+                    const elapsed = now.getHours() * 60 + now.getMinutes() - (hour * 60 + minute);
+                    if (elapsed < 0 || elapsed > 15) return;
+                    const dateKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+                    if (localStorage.getItem('tts_therapy_reminder_last_date') === dateKey) return;
+                    const labels = { cbt: 'the coping or wellbeing activity you chose', sound: 'the sound enrichment you chose', other: 'the activity in your plan' };
+                    await registration.showNotification('A gentle reminder from your plan', {
+                        body: `You planned to try ${labels[plan.strategy] || 'your activity'} today. Change or skip it if today is not right for you.`,
+                        tag: 'tts-therapy-plan',
+                        data: { url: new URL('./therapy-plan.html', registration.scope).href }
+                    });
+                    localStorage.setItem('tts_therapy_reminder_last_date', dateKey);
+                } catch (error) { console.warn('Therapy plan reminder was not shown.', error); }
+            };
+            checkTherapyReminder();
+            window.setInterval(checkTherapyReminder, 60000);
         })
         .catch(error => console.error('PWA: ServiceWorker registration failed', error));
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'trahreg-tinnitus-suite-v2026.12.08';
+const CACHE_NAME = 'trahreg-tinnitus-suite-v2026.12.08.1';
 const ASSETS = [
     './',
     './index.html',
@@ -31,6 +31,8 @@ const ASSETS = [
     './notchfinder.html',
     './pitch-stability.html',
     './pitch-stability.js',
+    './therapy-plan.html',
+    './therapy-plan.js',
     './recommended.html',
     './research.html',
     './soundtherapy.html',
@@ -122,4 +124,17 @@ self.addEventListener('fetch', event => {
     })();
     event.respondWith(networkTask.then(result => result.response));
     event.waitUntil(networkTask.then(result => result.cacheTask));
+});
+
+self.addEventListener('notificationclick', event => {
+    event.notification.close();
+    const target = event.notification.data && event.notification.data.url;
+    if (!target) return;
+    event.waitUntil((async () => {
+        const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        for (const client of windows) {
+            if (client.url === target && 'focus' in client) return client.focus();
+        }
+        return self.clients.openWindow(target);
+    })());
 });

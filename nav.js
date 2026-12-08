@@ -1,35 +1,34 @@
 const TINNITUS_MANAGEMENT_GUIDE = `
     <h2 style="color:var(--accent); margin-bottom:10px;">The Five Golden Rules</h2>
     <ul style="padding-left:20px; margin-bottom:20px; line-height:1.6;">
-        <li><b>Rule 1: The Mixing Point.</b> Set volume so therapy sound and tinnitus "mix." Do NOT mask the sound completely.</li>
-        <li><b>Rule 2: Passive Listening.</b> Treat therapy like background music. Don't focus on it; go about your day.</li>
-        <li><b>Rule 3: Consistency.</b> Neural changes take time. Aim for 30–60 minutes daily for 3 months.</li>
-        <li><b>Rule 4: AI Support.</b> During high-stress "spikes," use the AI-powered CBT assistance for immediate reframing and coping strategies.</li>
-        <li><b>Rule 5: Clinical Visibility.</b> Regularly export clinical reports to share objective progress and trends with your audiologist.</li>
+        <li><b>Rule 1: Choose a personal goal.</b> Decide what you want help with in daily life, such as sleep, focus, coping, or returning to an activity.</li>
+        <li><b>Rule 2: Choose a strategy with realistic expectations.</b> CBT can help reduce tinnitus-related distress; sound enrichment may help some people manage awareness. Neither guarantees the tinnitus sound will disappear.</li>
+        <li><b>Rule 3: Make the plan manageable.</b> Pick a schedule that fits your life. There is no single session duration or daily schedule established for every strategy.</li>
+        <li><b>Rule 4: Stay in control.</b> Use sound at a comfortable level, and pause or stop if it feels unpleasant. You may skip or change your plan.</li>
+        <li><b>Rule 5: Review what matters.</b> Notice changes in your chosen daily-life goal over time. Session minutes and pitch matches do not prove a treatment benefit.</li>
     </ul>
 
-    <h3 style="color:var(--accent); margin-bottom:10px;">Protocol for Success</h3>
-    <p style="font-size:0.9rem; margin-bottom:10px;">Follow these steps to maximize therapeutic benefit:</p>
+    <h3 style="color:var(--accent); margin-bottom:10px;">A flexible plan</h3>
+    <p style="font-size:0.9rem; margin-bottom:10px;">Use this flexible structure to make the suite easier to try and review:</p>
     <ol style="padding-left:20px; margin-bottom:15px; font-size:0.9rem; line-height:1.4;">
-        <li><b>Phase 1: Validation.</b> Run <b>System Validation</b> weekly. If your headphones are out of phase or the browser is "enhancing" audio, the therapy signal may be corrupted.</li>
-        <li><b>Phase 2: Pitch Matching.</b> Spend time in the <b>Notch Finder</b>. Accuracy is critical; if your pitch match is off by more than 5%, Notch and CR therapies lose effectiveness.</li>
-        <li><b>Phase 3: The Mixing Point.</b> Set therapy volume so it is slightly <i>lower</i> than your tinnitus. Total masking (hiding the sound) prevents habituation. Your brain must hear both to learn the tinnitus is "neutral."</li>
-        <li><b>Phase 4: Passive Use.</b> Do not focus on the therapy sound. Read, work, or relax. The goal is for the sound to become "wallpaper."</li>
-        <li><b>Phase 5: Insights & AI.</b> Review your "Personalized Insights" weekly. If you experience a spike, the AI de-escalator is your first line of defense. <i>(AI features require your own Gemini API key)</i></li>
-        <li><b>Phase 6: Clinical Review.</b> Every 30 days, generate a Clinical PDF and review your long-term THI trends.</li>
+        <li><b>Phase 1: Check readiness.</b> Use <b>My Therapy Plan</b> to choose a goal and strategy, then review the setup checks for that tool.</li>
+        <li><b>Phase 2: Get help when needed.</b> If tinnitus is persistent and bothersome, discuss care options with a qualified clinician. Current guidance recommends CBT; an app is not a substitute for clinician-delivered care.</li>
+        <li><b>Phase 3: Try what you chose.</b> Follow that tool's instructions, use comfortable sound levels, and pause if uncomfortable. Pitch matching is only needed for tools that use a pitch setting.</li>
+        <li><b>Phase 4: Review gently.</b> Use the weekly plan check-in to reflect on your chosen daily-life goal and whether the plan was workable. A few sessions may not produce a noticeable change, and no change is not a personal failure.</li>
+        <li><b>Phase 5: Adjust or get support.</b> Make the plan smaller, try a different option, or ask a clinician for help. You do not need to push through a strategy that feels unhelpful.</li>
     </ol>
     <h3 style="color:var(--accent); margin-bottom:10px;">Using the Help Systems</h3>
     <ul style="padding-left:20px; margin-bottom:15px; font-size:0.9rem; line-height:1.4;">
         <li><b>The Guide:</b> Opens this panel for clinical protocols, the "Golden Rules," and general advice.</li>
-        <li><b>AI Assistant:</b> Integrated into the CBT & Wellness module, providing real-time support, sound recipes, and pattern analysis. <i>(Requires user-provided Gemini API key)</i></li>
+        <li><b>Optional AI features:</b> May help with general reflection, but are not clinical care or a replacement for a qualified provider. <i>(Requires user-provided Gemini API key)</i></li>
         <li><b>Interactive Tutorials:</b> Click the <b>Help</b> button and select "🎬 Start Tutorial" for a narrated, step-by-step walkthrough.</li>
         <li><b>User Manual:</b> A comprehensive, printable PDF manual is available via the <b>Help</b> button at the top of the screen.</li>
     </ul>
     <h3 style="color:var(--accent); margin-bottom:10px;">Hearing Health Monitoring</h3>
     <p style="font-size:0.9rem; margin-bottom:10px;">Changes in your hearing sensitivity can directly impact tinnitus perception. We recommend:</p>
     <ul style="padding-left:20px; margin-bottom:15px; font-size:0.9rem; line-height:1.4;">
-        <li><b>Regular Checks:</b> Use the <b>Hearing Profile (Audiogram)</b> tool bi-weekly to verify your audibility thresholds.</li>
-        <li><b>Recalibration:</b> If your hearing shifts, revisit the <b>Notch Finder</b> to ensure your therapy remains precisely calibrated.</li>
+        <li><b>Hearing concerns:</b> Arrange a hearing evaluation with a qualified professional when appropriate; app-based hearing tools are not diagnostic audiometry.</li>
+        <li><b>Pitch tools:</b> Use pitch matching only when a selected tool needs it. Pitch estimates do not measure tinnitus distress or show whether a treatment is working.</li>
     </ul>
     <h3 style="color:var(--accent); margin-bottom:10px;">Reporting & Documentation</h3>
     <p style="font-size:0.9rem; margin-bottom:10px;">The suite provides several ways to document your progress for professional review:</p>
@@ -41,8 +40,8 @@ const TINNITUS_MANAGEMENT_GUIDE = `
     <h3 style="color:var(--accent); margin-bottom:10px;">Important Setup Tips</h3>
     <ul style="padding-left:20px; margin-bottom:15px; font-size:0.9rem; line-height:1.4;">
         <li><b>Disable Enhancements:</b> Turn off Windows "Sonic," Dolby Atmos, or any "Bass Boost" settings in your OS or browser.</li>
-        <li><b>Avoid Silence:</b> Use low-level broadband noise (Sound Therapy) in your environment even when not in a formal session to reduce the "contrast" of the tinnitus.</li>
-        <li><b>Mental Health:</b> If a "spike" causes high distress, switch from Sound Therapy to <b>CBT & Wellness</b>. Managing the emotional reaction is as important as the sound itself.</li>
+        <li><b>Optional sound enrichment:</b> Try a comfortable environmental sound if it helps in the moment; continuous sound use is not required by this suite plan.</li>
+        <li><b>Wellbeing support:</b> Use the CBT &amp; Wellness materials as self-guided support. For persistent distress, ask a qualified clinician about evidence-based care.</li>
     </ul>
     <h3 style="color:var(--accent); margin-bottom:10px;">System Resilience</h3>
     <p style="font-size:0.9rem; margin-bottom:10px;">The suite includes an <b>Audio Watchdog</b> that monitors for stalls or browser-induced suspensions. If sound stops unexpectedly:</p>
@@ -311,11 +310,12 @@ window.showOnboardingModal = () => {
         {
             title: "4. The Protocol for Success",
             content: `
-                <p>To maximize your therapeutic benefit, please keep these <b>"Golden Rules"</b> in mind:</p>
+                <p>Use a plan that is <b>manageable and guided by what matters to you</b>:</p>
                 <ul style="padding-left:20px; font-size:0.9rem; line-height: 1.5;">
-                    <li><b>The Mixing Point:</b> Adjust volume so noise and tinnitus "mix". Never mask it completely.</li>
-                    <li><b>Passive Listening:</b> Treat therapy like background wallpaper. Don't focus on it.</li>
-                    <li><b>Consistency:</b> Habituation is a slow journey. Aim for 30–60 minutes daily.</li>
+                    <li>Choose a daily-life goal and strategy that make sense to you.</li>
+                    <li>Follow the selected tool's setup guidance and keep sound comfortable.</li>
+                    <li>There is no universal session duration; set a routine you can manage and adjust it as needed.</li>
+                    <li>A couple of tries without a noticeable change does not mean you failed. Some strategies aim to make tinnitus easier to live with, not make the sound vanish.</li>
                 </ul>
             `,
             buttons: `
@@ -330,11 +330,11 @@ window.showOnboardingModal = () => {
         },
         // Step 4: Roadmap to Relief
         {
-            title: "5. Your Roadmap to Relief",
+            title: "5. Your Flexible Therapy Plan",
             content: `
-                <p>Once you start, look for the <b>"Path to Relief"</b> card at the top of your dashboard. This is your roadmap for the first few weeks.</p>
+                <p>Use <b>My Therapy Plan</b> on the dashboard to choose a personal goal, check the setup for your chosen tool, set a manageable schedule, and review how it fits your life. You can change or pause the plan at any time.</p>
                 <div style="margin-top: 15px; padding: 12px; background: rgba(0, 191, 165, 0.1); border-radius: 8px; font-size: 0.9rem;">
-                    <b>Your First Clinical Task:</b> Establish your baseline score by taking the <b>THI Assessment</b> in the "CBT & Wellness" module.
+                    <b>What progress can mean:</b> less disruption to sleep, focus, or activities may matter even if the tinnitus sound itself does not change. The plan's brief check-in is personal reflection, not a validated clinical assessment.
                 </div>
             `,
             buttons: `
@@ -352,7 +352,7 @@ window.showOnboardingModal = () => {
                 <div style="margin-top: 20px; padding: 15px; background: var(--surface); border-radius: 8px; border: 1px solid var(--border);">
                     <label style="display: flex; align-items: center; gap: 12px; cursor: pointer; font-size: 0.9rem; line-height: 1.4;">
                         <input type="checkbox" id="goldenRulesCheck" style="width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer;" onchange="const btn = document.getElementById('finalStartBtn'); if(btn) btn.style.display = this.checked ? 'block' : 'none';">
-                        <span>I have read the <b>Golden Rules</b> and understand the mixing point protocol for safe habituation.</span>
+                        <span>I understand that strategies affect people differently, may support daily life without changing the tinnitus sound, and can be adjusted or stopped.</span>
                     </label>
                 </div>
             `,
