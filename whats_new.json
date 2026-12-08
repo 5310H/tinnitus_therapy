@@ -1,15 +1,7 @@
 [
     {
-        "title": "Version 2026.12.08.2 - Personalized Suite Options",
-        "content": "My Therapy Plan asks about the user's priority, context, tinnitus duration and sound description, previous approaches and experience, and preferred activities. It presents relevant suite tools with evidence context and limitations so the user can choose an approach to explore. It does not determine the best treatment or predict outcomes."
-    },
-    {
-        "title": "Version 2026.12.08.1 - Commercial Use License Update",
-        "content": "The Trahreg Software License now permits commercial use, resale, modification, and redistribution of project-owned materials subject to attribution and notice conditions. Third-party materials remain subject to their own licenses."
-    },
-    {
-        "title": "Version 2026.12.08 - Therapy Plan, Welcome & Sharing",
-        "content": "The first-visit welcome now presents the research and education disclaimer and requires acknowledgement to continue. My Therapy Plan has a clearer mobile-friendly layout, working weekday selection, optional reminders, weekly reflection, and print/share actions for a concise plan summary. Shared summaries exclude weekly review history and written reflections. GitHub repository: <a href=\"https://github.com/5310H/tinnitus_therapy\">5310H/tinnitus_therapy</a>."
+        "title": "Version 2026.12.06 - Therapy Plan, Welcome & License",
+        "content": "The first-visit welcome requires acknowledgement of the research and education disclaimer. My Therapy Plan asks about the user's priority, context, tinnitus duration and sound description, previous approaches and experience, and preferences. It compares suite tools with research context and limitations; users choose what to explore. Plans can be saved locally, reviewed weekly, printed, and shared. The Trahreg Software License permits commercial use and resale of project-owned materials subject to its conditions; third-party materials remain under their own licenses."
     },
     {
         "title": "Version 2026.12.04 - Android PWA Install Guidance",
