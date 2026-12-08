@@ -18,13 +18,22 @@
     <!-- Startup Splash Screen -->
     <div id="appSplashScreen"
         style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 100000; display: flex; align-items: center; justify-content: center; opacity: 1; transform: scale(1); filter: blur(0px); transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), filter 0.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.8s;">
-        <div style="text-align: center; max-width: 400px; padding: 20px;">
+        <div style="text-align: center; max-width: 560px; max-height: 94vh; overflow-y: auto; padding: 20px;">
             <h1
                 style="font-size: 3.2rem; margin-bottom: 5px; color: var(--accent); border: none; font-family: 'Segoe UI', system-ui, sans-serif; font-weight: 700; text-shadow: 0 4px 15px rgba(0,0,0,0.3);">
                 Trahreg</h1>
             <p
                 style="color: var(--accent); margin-top: 0; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 4px; font-weight: bold; text-shadow: 0 2px 10px rgba(0,0,0,0.25);">
                 Tinnitus Therapy Suite</p>
+
+            <section aria-labelledby="welcomeDisclaimerTitle" style="margin: 1rem auto; padding: 1rem; text-align: left; border: 1px solid var(--border); border-radius: 12px; background: var(--surface);">
+                <h2 id="welcomeDisclaimerTitle" style="margin: 0 0 .6rem; font-size: 1.2rem; text-align: center;">Welcome to the Trahreg Tinnitus Therapy Suite.</h2>
+                <p style="margin: 0 0 .6rem; line-height: 1.5;">This tool is for research and education. It is <strong>NOT</strong> a medical device. Please read the <a href="https://tinnitus.trahreg.com/disclaimer.html" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">full disclaimer</a>.</p>
+                <label for="disclaimerAcknowledged" style="display: flex; gap: .65rem; align-items: flex-start; line-height: 1.45; cursor: pointer;">
+                    <input id="disclaimerAcknowledged" type="checkbox" style="flex: 0 0 auto; width: 1.15rem; height: 1.15rem; margin: .15rem 0 0; accent-color: var(--accent);">
+                    <span>By continuing, you acknowledge you understand and accept these terms.</span>
+                </label>
+            </section>
 
             <div style="margin: 40px auto; width: 280px; height: 175px; position: relative;">
                 <svg viewBox="0 0 400 250" style="width: 100%; height: 100%; color: var(--accent);">
@@ -91,17 +100,9 @@
                 </svg>
             </div>
 
-            <p class="info" style="font-style: italic; margin-bottom: 15px; color: var(--text-dim); font-size: 1rem;">
-                Evidence-Based Auditory Research & Habituation</p>
-
-            <p style="font-size: 0.85rem; line-height: 1.4; color: var(--muted); margin-bottom: 35px; padding: 0 20px;">
-                Finding a definitive cure for tinnitus requires collaborative effort and sustained funding for
-                scientific inquiry.
-            </p>
-
-            <div id="splashTimer" onclick="dismissSplashScreen()"
-                style="margin: 0 auto; padding: 12px 30px; width: fit-content; min-width: 120px; color: var(--accent); font-size: 0.9rem; font-weight: bold; border: 1px solid var(--accent); border-radius: 50px; background: rgba(0, 191, 165, 0.05); cursor: pointer; transition: all 0.3s ease; opacity: 0.7;">
-                Skip</div>
+            <button id="splashTimer" type="button" onclick="acceptDisclaimerAndContinue()" disabled
+                style="margin: 0 auto; padding: 12px 30px; min-width: 180px; color: var(--accent); font: inherit; font-size: 0.95rem; font-weight: bold; border: 1px solid var(--accent); border-radius: 50px; background: rgba(0, 191, 165, 0.05); cursor: not-allowed; opacity: 0.55; transition: all 0.3s ease;">
+                I Understand — Continue</button>
 
             <div style="margin-top: 40px; font-size: 0.75rem; color: var(--text-dim); opacity: 0.6;">
                 <span class="app-version-label" data-version-prefix="System Version "></span>
@@ -157,8 +158,8 @@
                     <span class="step-status"></span>
                 </a>
                 <a class="button" href="therapy-plan.html" id="step-plan"
-                    style="text-align: left; padding: 10px; display: flex; justify-content: space-between; align-items: center; background: var(--success); color: white;">
-                    <span><b style="color:white">5. Your Plan:</b> Set a manageable routine and check readiness.</span> <span
+                    style="text-align: left; padding: 14px; display: flex; justify-content: space-between; align-items: center; background: var(--success); color: white;">
+                    <span><b style="color:white">5. Set up your plan for success</b><br><span style="font-size:.9rem">Choose a manageable routine, check your setup, and review how it’s working for you.</span></span> <span
                         class="step-status"></span>
                 </a>
                 <!-- Functional Calibration Wizard Status -->
@@ -519,8 +520,33 @@
     </div>
 
     <script>
+        window.acceptDisclaimerAndContinue = () => {
+            const acknowledgement = document.getElementById('disclaimerAcknowledged');
+            if (!acknowledgement?.checked) return;
+            try {
+                localStorage.setItem('tts_disclaimer_acknowledged_v1', new Date().toISOString());
+            } catch (error) {
+                console.warn('Could not save disclaimer acknowledgement in this browser.', error);
+            }
+            window.dismissSplashScreen();
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const acknowledgement = document.getElementById('disclaimerAcknowledged');
+            const continueButton = document.getElementById('splashTimer');
+            if (!acknowledgement || !continueButton) return;
+
+            acknowledgement.checked = false;
+            acknowledgement.addEventListener('change', () => {
+                continueButton.disabled = !acknowledgement.checked;
+                continueButton.style.cursor = acknowledgement.checked ? 'pointer' : 'not-allowed';
+                continueButton.style.opacity = acknowledgement.checked ? '1' : '0.55';
+            });
+        });
+
         window.dismissSplashScreen = () => {
             const splash = document.getElementById('appSplashScreen');
+            if (splash && !localStorage.getItem('tts_disclaimer_acknowledged_v1')) return;
             if (splash) {
                 splash.style.opacity = '0';
                 splash.style.transform = 'scale(1.1)';

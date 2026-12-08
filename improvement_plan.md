@@ -18,7 +18,7 @@
 ## Clinical & Research Features
 - [ ] Enable export/import of clinical data in standard formats (CSV, HL7, FHIR)
 - [ ] Add more detailed progress tracking and visualization (charts, trends)
-- [ ] Implement reminders for regular hearing tests and therapy sessions
+- [x] Add optional browser reminders to the self-directed therapy plan (requires permission; best-effort while the suite is open)
 - [ ] Provide more in-depth educational content and research summaries
 - [x] Enhanced clinical reporting features (v2.6.3)
 ## Technical & Performance

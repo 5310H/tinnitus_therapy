@@ -1,5 +1,9 @@
 [
     {
+        "title": "Version 2026.12.08 - Therapy Plan, Welcome & Sharing",
+        "content": "The first-visit welcome now presents the research and education disclaimer and requires acknowledgement to continue. My Therapy Plan has a clearer mobile-friendly layout, working weekday selection, optional reminders, weekly reflection, and print/share actions for a concise plan summary. Shared summaries exclude weekly review history and written reflections. GitHub repository: <a href=\"https://github.com/5310H/tinnitus_therapy\">5310H/tinnitus_therapy</a>."
+    },
+    {
         "title": "Version 2026.12.04 - Android PWA Install Guidance",
         "content": "Android users can open install guidance from Suite Tools even when the browser does not provide an automatic install prompt. Chrome users are directed to the browser menu's Install app or Add to Home screen options."
     },

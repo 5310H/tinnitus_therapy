@@ -89,6 +89,15 @@ The suite includes an automated validation engine to ensure therapy integrity:
 - **Actionable Recommendations:** Provides automated troubleshooting for common system issues (e.g., detecting "Shallow Notch" errors caused by browser audio enhancers).
 
 ## 📖 User Documentation
+### **Self-Directed Therapy Plan**
+The home page highlights **My Therapy Plan** as a way to set up a manageable routine for using the suite. Users can:
+- Describe a personal everyday goal, select a suite strategy, choose days and session length, and note likely barriers.
+- Review practical readiness checks for the selected tool and follow a weekly reflection using the suite's local usage log.
+- Optionally enable browser reminders on selected days. Reminders require notification permission and may only appear while the suite is open; background delivery is not guaranteed.
+- Save the plan on the current device, print a concise plan summary, or share/copy the plan text using browser/device sharing.
+
+Plan details and review history are stored locally in the browser. Printing/sharing exports the saved goal, focus, selected strategy, schedule, and starting reflection; it does not include weekly reviews or written reflections. The plan is a user-directed planning aid and does not promise results. On first entry, users must acknowledge the research/education disclaimer before continuing. See the [User Manual](user_manual.html) and [full disclaimer](disclaimer.html).
+
 ### **Comprehensive User Manual**
 The suite includes a dynamic PDF generation engine (accessible under Settings) that compiles module documentation into a printable reference guide. The manual includes:
 - **Getting Started:** Quick Start Guide, Clinical Protocols, and the "Path to Relief" workflow.
@@ -184,7 +193,7 @@ These approaches are widely used in tinnitus management and research.
 
 ## 🛠 Development & Releases
 
-The current project version is **2026.12.04**. To create a new snapshot:
+The current project version is **2026.12.08**. GitHub repository ID: [`5310H/tinnitus_therapy`](https://github.com/5310H/tinnitus_therapy). To create a new snapshot:
 
 1. **Sync & Release (One-Click Setup):**
    - **Sidebar Icon:** Drag the **NPM SCRIPTS** section from the Explorer to the far-left Activity Bar to create a dedicated release icon.

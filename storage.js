@@ -2,7 +2,7 @@
 // Include this at the bottom of therapy pages to handle auto-save/load
 
 (function () {
-    const APP_VERSION = "2026.12.04";
+    const APP_VERSION = "2026.12.08";
     const optionalScripts = new Map();
     window.loadGoogleGenerativeAI = window.loadGoogleGenerativeAI || (() => {
         if (window.GoogleGenerativeAI) return Promise.resolve(window.GoogleGenerativeAI);
