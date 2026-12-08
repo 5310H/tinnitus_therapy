@@ -82,7 +82,7 @@
 ---
 
 10. Licensing & Distribution (COMPLETE)
-- [x] Include GPLv3 license text in repo and binary distributions  
+- [x] Include the current project license text in repo and distributions
 - [x] Document third‑party libraries and their licenses  
 - [x] Provide source code link with distributed binaries  
 - [x] Add version info to UI and logs  

@@ -1,14 +1,10 @@
 {
-  "version": "2026.12.08",
+  "version": "2026.12.08.1",
   "date": "December 2026",
   "enabled": false,
   "whatsNew": [
-    "Clearer Android Chrome install instructions",
-    "Manual install fallback if the browser prompt is unavailable",
-    "Android users can open the install instructions from Suite Tools",
-    "Free non-commercial sharing and modification are permitted",
-    "Selling project code and commercial use are prohibited for new releases",
-    "Earlier GPLv3 versions retain rights granted with those copies",
+    "Commercial use and resale of project-owned materials are permitted under the Trahreg Software License",
+    "Attribution and notice conditions apply to shared copies",
     "Third-party components remain under their own license terms"
   ]
 }

@@ -1,30 +1,20 @@
-Trahreg Non-Commercial Software License
-Version 1.0
+Trahreg Software License
+Version 1.1
 
 Copyright (c) 2024-2026 Trahreg Tinnitus Therapy Suite
-All rights reserved.
 
 1. Permission
 
-The copyright holder grants you a worldwide, non-exclusive license to download, use,
-run, reproduce, modify, and redistribute the project materials covered by this notice,
-provided every use and redistribution is non-commercial and the conditions below are met.
+The copyright holder grants you a worldwide, non-exclusive, royalty-free, perpetual
+license to use, run, reproduce, modify, create derivative works of, distribute,
+publicly display, sublicense, and sell the project materials covered by this notice,
+including for commercial purposes, subject to the conditions below.
 
-"Non-commercial" means use that is not intended for or directed toward commercial
-advantage or monetary compensation. This includes personal, educational, and research use.
+2. Conditions
 
-2. Restrictions
-
-Unless you receive prior written permission from the copyright holder, you may not:
-
-  a. sell, rent, or charge a fee for the project materials or copies of them;
-  b. use the project materials in a product or service offered for commercial advantage
-     or monetary compensation, including an ad-supported or paid service; or
-  c. remove this license and copyright notices when sharing copies or modified versions.
-
-You may share original or modified copies without charge for non-commercial purposes.
-When sharing, include this license and identify modifications you made. You may not imply
-that the copyright holder endorses you or your modified version.
+When you share the original project or a modified version, include this license and
+the applicable copyright notices, and identify modifications you made. You may not
+imply that the copyright holder endorses you or your modified version.
 
 3. Third-party materials
 
@@ -33,15 +23,7 @@ rights to grant this license. Third-party software, libraries, media, and other 
 remain under their own licenses and terms. If a third-party license conflicts with
 this notice, the third-party license governs that material.
 
-4. Earlier releases
-
-This license applies to project materials distributed with this notice. It does not
-retroactively revoke rights that may have been granted for earlier published versions
-under the license terms included with those versions. In particular, recipients of
-earlier versions marked GPLv3 may retain the GPL rights for those copies, including
-commercial redistribution under GPLv3 terms.
-
-5. No warranty
+4. No warranty
 
 The project materials are provided "AS IS", without warranty of any kind, express or
 implied, including but not limited to warranties of merchantability, fitness for a

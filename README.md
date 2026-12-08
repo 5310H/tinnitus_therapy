@@ -1,5 +1,5 @@
 # Trahreg Tinnitus Therapy Suite  
-Publicly viewable, browser‑based sound therapy tools for personal, non‑commercial research and experimentation.
+Publicly viewable, browser-based sound therapy tools for research, education, and experimentation.
 
 ## Executive Abstract
 The Trahreg Tinnitus Therapy Suite is a research-oriented platform providing browser-based auditory stimulation tools. Its audio engine runs in the browser; optional AI features connect to Google Gemini using a key supplied by the user. The suite enables users and clinicians to explore protocols including Notch Therapy, Acoustic CR, and Bimodal Neuromodulation.
@@ -193,7 +193,7 @@ These approaches are widely used in tinnitus management and research.
 
 ## 🛠 Development & Releases
 
-The current project version is **2026.12.08**. GitHub repository ID: [`5310H/tinnitus_therapy`](https://github.com/5310H/tinnitus_therapy). To create a new snapshot:
+The current project version is **2026.12.08.1**. GitHub repository ID: [`5310H/tinnitus_therapy`](https://github.com/5310H/tinnitus_therapy). To create a new snapshot:
 
 1. **Sync & Release (One-Click Setup):**
    - **Sidebar Icon:** Drag the **NPM SCRIPTS** section from the Explorer to the far-left Activity Bar to create a dedicated release icon.
@@ -241,6 +241,6 @@ This project utilizes third-party libraries, including:
 - **html2pdf.js:** For clinical report generation.
 
 ## 📄 License
-The project-owned materials in new releases may be used, modified, and shared without charge for non-commercial purposes under the **Trahreg Non-Commercial Software License** in `LICENSE`. Selling the code or using it in a commercial product or service is prohibited. This is a custom restrictive license, not an open-source license. Third-party components retain their own license terms. Previously published versions marked GPLv3 retain the rights granted with those copies, including commercial redistribution; this change does not retroactively revoke them.
+Project-owned materials may be used, modified, shared, sold, and used for commercial purposes under the **Trahreg Software License** in `LICENSE`, subject to its attribution and notice conditions. Third-party components retain their own license terms. See the complete license for details.
 
 This GitHub repository remains public. GitHub's terms allow users to view and fork public repositories, so this license does not hide the source code or prevent access to the repository. Make the repository private if you need to restrict who can access the source.

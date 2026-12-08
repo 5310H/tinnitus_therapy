@@ -1,5 +1,9 @@
 [
     {
+        "title": "Version 2026.12.08.1 - Commercial Use License Update",
+        "content": "The Trahreg Software License now permits commercial use, resale, modification, and redistribution of project-owned materials subject to attribution and notice conditions. Third-party materials remain subject to their own licenses."
+    },
+    {
         "title": "Version 2026.12.08 - Therapy Plan, Welcome & Sharing",
         "content": "The first-visit welcome now presents the research and education disclaimer and requires acknowledgement to continue. My Therapy Plan has a clearer mobile-friendly layout, working weekday selection, optional reminders, weekly reflection, and print/share actions for a concise plan summary. Shared summaries exclude weekly review history and written reflections. GitHub repository: <a href=\"https://github.com/5310H/tinnitus_therapy\">5310H/tinnitus_therapy</a>."
     },
@@ -8,8 +12,8 @@
         "content": "Android users can open install guidance from Suite Tools even when the browser does not provide an automatic install prompt. Chrome users are directed to the browser menu's Install app or Add to Home screen options."
     },
     {
-        "title": "Version 2026.12.03 - Non-Commercial Software License",
-        "content": "New releases allow free non-commercial use, modification, and sharing, while prohibiting sales and commercial products or services. Third-party components retain their own license terms. Previously published versions marked GPLv3 retain the rights granted with those copies, including commercial redistribution under GPLv3 terms."
+        "title": "Version 2026.12.03 - Project License Update",
+        "content": "The project license was updated. See the current Project License page for the terms that apply to project-owned materials; third-party components remain under their own license terms."
     },
     {
         "title": "Version 2026.06.33 - Clinical Velocity & Soundboard UI",
