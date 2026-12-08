@@ -1,4 +1,4 @@
-const CACHE_NAME = 'trahreg-tinnitus-suite-v2026.12.04';
+const CACHE_NAME = 'trahreg-tinnitus-suite-v2026.12.08';
 const ASSETS = [
     './',
     './index.html',
@@ -29,6 +29,8 @@ const ASSETS = [
     './noise-generator.wasm',
     './noise-processor.js',
     './notchfinder.html',
+    './pitch-stability.html',
+    './pitch-stability.js',
     './recommended.html',
     './research.html',
     './soundtherapy.html',

@@ -10,12 +10,14 @@
   <title>Notch Therapy</title>
   <script src="storage.js"></script>
   <script src="nav.js"></script>
+    <script src="pitch-stability.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
   <div class="panel">
     <h1>Notch Therapy</h1>
+    <section class="card" id="pitchHistoryTherapy"><h3>Pitch history suggestion</h3><p id="pitchHistorySummary">No saved pitch history found.</p><button class="button" id="applyHistoryPitch" style="display:none">Review suggested frequency</button></section>
     <p class="info">Removes energy at your tinnitus frequency from broadband noise, encouraging cortical reorganization
       (TMNMT).</p>
     <div class="match-section" style="margin-bottom: 20px;">
@@ -1156,6 +1158,32 @@
         warn.style.display = 'none';
       }
     }
+
+    // Read-only history suggestion; changing therapy remains an explicit user action.
+    (function showPitchHistorySuggestion() {
+      if (!window.PitchHistory) return;
+      const savedSide = String(loadSetting('tinnitus_side', 'Left')).toLowerCase();
+      const ear = savedSide === 'right' ? 'right' : savedSide === 'both' ? 'both' : 'left';
+      const stats = PitchHistory.stats(ear);
+      if (!stats.count) return;
+      const classification = stats.count < 3 ? 'Not enough measurements to determine pitch stability.' :
+        (stats.iqr / stats.median < .03 ? 'Consistent' : stats.iqr / stats.median < .10 ? 'Variable' : 'Highly variable');
+      document.getElementById('pitchHistorySummary').textContent =
+        `${stats.median.toFixed(1)} Hz median for ${ear} ear; ${stats.count} measurement(s), spread ${stats.iqr.toFixed(1)} Hz IQR; latest ${new Date(stats.latest.date).toLocaleDateString()}. ${classification}. Current therapy notch: ${loadSetting('notch' + (ear === 'right' ? 'R' : 'L'), loadSetting('notch', 'not set'))} Hz.`;
+      const button = document.getElementById('applyHistoryPitch'); button.style.display = 'inline-block';
+      button.onclick = () => {
+        const current = loadSetting('notch' + (ear === 'right' ? 'R' : 'L'), loadSetting('notch', 'not set'));
+        const spreadNote = stats.count < 3 || stats.iqr / stats.median >= .10 ? ' The measurements are variable or limited, so treat this estimate cautiously.' : '';
+        if (confirm(`Use the history median ${stats.median.toFixed(1)} Hz for the ${ear} notch? Current setting: ${current} Hz. This suggestion is based on ${stats.count} measurement(s), IQR ${stats.iqr.toFixed(1)} Hz.${spreadNote}`)) {
+          const sides = ear === 'both' ? ['L', 'R'] : [ear === 'right' ? 'R' : 'L'];
+          sides.forEach(side => {
+            document.getElementById('notch' + side).value = Math.round(stats.median);
+            document.getElementById('notch' + side).dispatchEvent(new Event('input'));
+            saveSetting('notch' + side, Math.round(stats.median));
+          });
+        }
+      };
+    })();
   </script>
 </body>
 

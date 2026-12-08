@@ -10,6 +10,7 @@
     <link rel="icon" href="icon-192.png" type="image/png">
     <script src="storage.js"></script>
     <script src="nav.js"></script>
+    <script src="pitch-stability.js"></script>
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -517,6 +518,13 @@
             saveSetting("notchfinder_volL", volSliderL.value);
             saveSetting("notchfinder_volR", volSliderR.value);
             savedMsg.textContent = "✅ Frequencies saved to your global profile!";
+            if (window.PitchHistory && confirm("Save a pitch match to Pitch Stability History?")) {
+                const ear = prompt("Which ear does this match describe? Enter left, right, both, or unspecified.", "both");
+                if (ear && ['left','right','both','unspecified'].includes(ear.toLowerCase())) {
+                    const confidence = prompt("Confidence (low, moderate, or high; leave blank if unknown):", "");
+                    try { PitchHistory.save({ frequency: ear.toLowerCase()==='right' ? sliderR.value : sliderL.value, ear: ear.toLowerCase(), source: "Notch Finder", confidence, repeatCount: 1 }); } catch(e) { alert(e.message); }
+                }
+            }
             setTimeout(() => savedMsg.textContent = "", 1500);
         };
 

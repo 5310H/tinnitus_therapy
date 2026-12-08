@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="style.css">
     <script src="storage.js"></script>
     <script src="nav.js"></script>
+    <script src="pitch-stability.js"></script>
 </head>
 
 <body>
@@ -150,6 +151,13 @@
             const freq = document.getElementById(`freq${type}Slider`).value;
             saveSetting('notch', freq);
             saveSetting('toneFreq', freq);
+            if (window.PitchHistory && confirm(`Save ${freq} Hz as a Two Tone Comparison result in Pitch Stability History?`)) {
+                const ear = prompt("Which ear does this match describe? Enter left, right, both, or unspecified.", "unspecified");
+                if (ear && ['left','right','both','unspecified'].includes(ear.toLowerCase())) {
+                    const confidence = prompt("Confidence (low, moderate, or high; leave blank if unknown):", "");
+                    try { PitchHistory.save({ frequency: freq, ear: ear.toLowerCase(), source: "Two Tone Comparison", confidence, repeatCount: 1 }); } catch(e) { alert(e.message); }
+                }
+            }
             alert(`Frequency ${freq}Hz saved as your tinnitus pitch.`);
         }
 
