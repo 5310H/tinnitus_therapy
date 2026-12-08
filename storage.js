@@ -3,6 +3,8 @@
 
 (function () {
     const APP_VERSION = "2026.12.06";
+    const APP_COMMIT_ID = "6a3f93c";
+    const APP_VERSION_LABEL = `${APP_VERSION} - #${APP_COMMIT_ID}`;
     const optionalScripts = new Map();
     window.loadGoogleGenerativeAI = window.loadGoogleGenerativeAI || (() => {
         if (window.GoogleGenerativeAI) return Promise.resolve(window.GoogleGenerativeAI);
@@ -1785,7 +1787,7 @@
 
         return {
             modeName,
-            appVersion: APP_VERSION,
+            appVersion: APP_VERSION_LABEL,
             exportDate: new Date().toLocaleString(),
             settings: settingsObj,
             techSpecs: techSpecsObj,
@@ -2262,7 +2264,7 @@
                 </div>
                 <div style="text-align: right;">
                     <p style="margin: 0; font-size: 12pt; color: #7f8c8d; text-transform: uppercase; letter-spacing: 1px;">Protocol Version</p>
-                    <p style="margin: 5px 0 0 0; font-size: 16pt; font-weight: bold; color: #2c3e50;">Suite v${APP_VERSION}</p>
+                    <p style="margin: 5px 0 0 0; font-size: 16pt; font-weight: bold; color: #2c3e50;">Suite ${APP_VERSION_LABEL}</p>
                 </div>
             </div>
             <p style="font-size: 9pt; color: #bdc3c7; margin-top: 60px;">tinnitus.trahreg.com | Open-Source Auditory Research & Habituation Platform</p>
@@ -2402,7 +2404,7 @@
 
         if (thi) text += `\n[b]Latest THI Score:[/b] ${thi.data}/100 (${new Date(thi.date).toLocaleDateString()})\n`;
         text += `[b]System Validation:[/b] ${validation.isValid ? "Verified" : "Pending"}\n\n`;
-        text += `Generated via Trahreg Tinnitus Therapy Suite (v${APP_VERSION})\n`;
+        text += `Generated via Trahreg Tinnitus Therapy Suite (${APP_VERSION_LABEL})\n`;
         text += `[url]https://tinnitus.trahreg.com[/url]\n`;
         text += `[url]https://github.com/5310H/tinnitus_therapy[/url]`;
 
@@ -2957,7 +2959,7 @@
         document.querySelectorAll('.app-version-label').forEach(el => {
             const prefix = el.dataset.versionPrefix || '';
             const suffix = el.dataset.versionSuffix || '';
-            el.textContent = `${prefix}${APP_VERSION}${suffix}`;
+            el.textContent = `${prefix}${APP_VERSION_LABEL}${suffix}`;
         });
     }
 

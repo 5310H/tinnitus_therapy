@@ -195,7 +195,7 @@ These approaches are widely used in tinnitus management and research.
 
 ## 🛠 Development & Releases
 
-The current project version is **2026.12.06**. GitHub repository ID: [`5310H/tinnitus_therapy`](https://github.com/5310H/tinnitus_therapy). To create a new snapshot:
+The current project version is **2026.12.06 - #6a3f93c** (source commit [`6a3f93c`](https://github.com/5310H/tinnitus_therapy/commit/6a3f93c95d55267baa84496c3c6ec02a414d6d27)). GitHub repository ID: [`5310H/tinnitus_therapy`](https://github.com/5310H/tinnitus_therapy). To create a new snapshot:
 
 1. **Sync & Release (One-Click Setup):**
    - **Sidebar Icon:** Drag the **NPM SCRIPTS** section from the Explorer to the far-left Activity Bar to create a dedicated release icon.
