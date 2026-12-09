@@ -80,6 +80,26 @@ assert.ok(clearedIntervals.length > 0, 'Completed timer should clear its interva
 
 console.log('✅ Sound therapy deadline, sleep fade, and delayed wake completion passed.');
 
+const soundResume = extractFunction(html, 'resumeSoundAudio');
+let soundTimerUpdates = 0;
+let soundStateUpdates = 0;
+const soundAudioContext = {
+    state: 'suspended',
+    resumeCalls: 0,
+    async resume() { this.resumeCalls++; this.state = 'running'; }
+};
+const soundResumeContext = {
+    document: { hidden: false },
+    audioCtx: soundAudioContext,
+    noiseSource: {},
+    ambientSource: null,
+    updateTimerFromClock: () => { soundTimerUpdates++; },
+    handleSoundAudioStateChange: () => { soundStateUpdates++; },
+    console
+};
+vm.createContext(soundResumeContext);
+vm.runInContext(`${soundResume}\nthis.resumeSoundAudio = resumeSoundAudio;`, soundResumeContext);
+
 const navSource = fs.readFileSync('nav.js', 'utf8');
 const timerStart = navSource.indexOf('window.startWallClockTherapyTimer = function (');
 assert.notStrictEqual(timerStart, -1, 'Could not find shared wall-clock timer');
@@ -169,6 +189,23 @@ for (let i = sessionOpen; i < navSource.length; i++) {
 assert.notStrictEqual(sessionEnd, -1, 'Could not extract shared media-session helper');
 
 (async () => {
+    soundResumeContext.resumeSoundAudio();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.strictEqual(soundAudioContext.state, 'running', 'Sound Therapy should resume active noise after focus returns');
+    assert.strictEqual(soundTimerUpdates, 1, 'Focus recovery should refresh the wall-clock timer');
+    assert.strictEqual(soundStateUpdates, 1, 'Sound Therapy should refresh media state after resuming');
+    soundAudioContext.state = 'suspended';
+    soundResumeContext.noiseSource = null;
+    soundResumeContext.resumeSoundAudio();
+    assert.strictEqual(soundAudioContext.state, 'suspended', 'Inactive Sound Therapy should not resume audio');
+    assert.strictEqual(soundAudioContext.resumeCalls, 1);
+    soundResumeContext.document.hidden = true;
+    soundResumeContext.noiseSource = {};
+    soundResumeContext.resumeSoundAudio();
+    assert.strictEqual(soundAudioContext.state, 'suspended', 'Hidden Sound Therapy should not resume audio');
+    assert.strictEqual(soundTimerUpdates, 2, 'Hidden pages should not update the foreground timer');
+    console.log('✅ Sound Therapy resumes active noise on focus/page restore.');
+
     const actions = {};
     const session = { metadata: null, playbackState: 'none', setActionHandler: (name, handler) => { actions[name] = handler; } };
     const listeners = new Set();
@@ -176,10 +213,12 @@ assert.notStrictEqual(sessionEnd, -1, 'Could not extract shared media-session he
     const mediaContext = {
         state: 'running',
         currentTime: 0,
+        resumeCalls: 0,
         addEventListener() {},
         removeEventListener() {},
-        async resume() { this.state = 'running'; }
+        async resume() { this.resumeCalls++; this.state = 'running'; }
     };
+    const windowListeners = new Map();
     const mediaDocument = {
         title: 'Test Therapy',
         baseURI: 'https://example.test/therapy/',
@@ -188,6 +227,7 @@ assert.notStrictEqual(sessionEnd, -1, 'Could not extract shared media-session he
     };
     const mediaContextVm = {
         window: null,
+        addEventListener: (name, listener) => windowListeners.set(name, listener),
         navigator: { mediaSession: session },
         document: mediaDocument,
         URL,
@@ -216,7 +256,20 @@ assert.notStrictEqual(sessionEnd, -1, 'Could not extract shared media-session he
     await actions.play();
     assert.strictEqual(mediaParam.value, 0.35);
     assert.strictEqual(session.playbackState, 'playing');
+    mediaContext.state = 'suspended';
+    windowListeners.get('focus')();
+    await Promise.resolve();
+    assert.strictEqual(mediaContext.resumeCalls, 1, 'Returning focus should resume active therapy audio');
+    assert.strictEqual(mediaContext.state, 'running');
+    mediaContext.state = 'suspended';
+    windowListeners.get('pageshow')();
+    await Promise.resolve();
+    assert.strictEqual(mediaContext.resumeCalls, 2, 'Restoring a page should resume active therapy audio');
+    assert.strictEqual(mediaContext.state, 'running');
     actions.stop();
+    mediaContext.state = 'suspended';
+    windowListeners.get('focus')();
+    assert.strictEqual(mediaContext.resumeCalls, 2, 'Focus should not resume audio after therapy stops');
     assert.strictEqual(stopped, true);
     assert.strictEqual(session.playbackState, 'none');
     assert.strictEqual(session.metadata, null);

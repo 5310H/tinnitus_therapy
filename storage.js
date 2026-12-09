@@ -2,7 +2,7 @@
 // Include this at the bottom of therapy pages to handle auto-save/load
 
 (function () {
-    const APP_VERSION = "2026.12.06";
+    const APP_VERSION = "2026.12.09";
     const APP_COMMIT_ID = "6a3f93c";
     const APP_VERSION_LABEL = `${APP_VERSION} - #${APP_COMMIT_ID}`;
     const optionalScripts = new Map();

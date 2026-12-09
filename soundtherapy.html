@@ -294,16 +294,19 @@
                 }
             }
 
-            // Some browsers suspend Web Audio when a backgrounded page becomes active again.
-            // Resume only on return to the page and only while a therapy sound is selected.
-            document.addEventListener('visibilitychange', () => {
-                if (!document.hidden) updateTimerFromClock();
-                if (!document.hidden && audioCtx && audioCtx.state === 'suspended' && (noiseSource || ambientSource)) {
+            function resumeSoundAudio() {
+                if (document.hidden) return;
+                updateTimerFromClock();
+                if (audioCtx && audioCtx.state === 'suspended' && (noiseSource || ambientSource)) {
                     audioCtx.resume().then(handleSoundAudioStateChange).catch(e => {
                         console.warn('SoundTherapy: Audio resume requires another user interaction.', e);
                     });
                 }
-            });
+            }
+
+            document.addEventListener('visibilitychange', resumeSoundAudio);
+            window.addEventListener('focus', resumeSoundAudio);
+            window.addEventListener('pageshow', resumeSoundAudio);
 
             const eqBands = [2000, 4000, 8000, 12000];
 

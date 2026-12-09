@@ -1,5 +1,9 @@
 [
     {
+        "title": "Version 2026.12.09 - Background Audio Recovery",
+        "content": "Therapy audio now attempts to resume when the app regains focus or a page is restored, including broadband sound therapy and the other continuous-audio therapies."
+    },
+    {
         "title": "Version 2026.12.06 - Therapy Plan, Welcome & License",
         "content": "The first-visit welcome requires acknowledgement of the research and education disclaimer. My Therapy Plan asks about the user's priority, context, tinnitus duration and sound description, previous approaches and experience, and preferences. It compares suite tools with research context and limitations; users choose what to explore. Plans can be saved locally, reviewed weekly, printed, and shared. The Trahreg Software License permits commercial use and resale of project-owned materials subject to its conditions; third-party materials remain under their own licenses. GitHub commit: <a href=\"https://github.com/5310H/tinnitus_therapy/commit/6a3f93c95d55267baa84496c3c6ec02a414d6d27\">#6a3f93c</a>."
     },

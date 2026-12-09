@@ -689,12 +689,18 @@ window.installTherapyMediaSession = function (options) {
         }
     }
 
-    document.addEventListener('visibilitychange', () => {
-        if (document.hidden || !isActive()) return;
+    const resumeActiveContext = () => {
+        if (!isActive()) return;
         const ctx = getContext();
         if (ctx && ctx.state === 'suspended') ctx.resume().then(sync).catch(e => console.warn('Therapy audio resume requires interaction.', e));
         else sync();
+    };
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) resumeActiveContext();
     });
+    window.addEventListener('focus', resumeActiveContext);
+    window.addEventListener('pageshow', resumeActiveContext);
 
     return { refresh: sync };
 };
