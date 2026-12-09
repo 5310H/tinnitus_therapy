@@ -3,7 +3,7 @@
 
 (function () {
     const APP_VERSION = "2026.12.09";
-    const APP_COMMIT_ID = "6a3f93c";
+    const APP_COMMIT_ID = "b738c93";
     const APP_VERSION_LABEL = `${APP_VERSION} - #${APP_COMMIT_ID}`;
     const optionalScripts = new Map();
     window.loadGoogleGenerativeAI = window.loadGoogleGenerativeAI || (() => {
